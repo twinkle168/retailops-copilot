@@ -2,7 +2,7 @@
 
 > 用 Dify 原生节点完成理解、检索、校验、工具调用与表达；Python / SQL 只负责确定性算数。
 
-RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库主线只有一条：**Dify 1.17.0 的 25 节点原生 Chatflow**。问题分类、知识检索、参数抽取、Code 校验、条件分支、新交易文件上传、HTTP 工具、结果自检、回答表达和会话变量写回都在 Dify 中完成。
+RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库主线只有一条：**Dify 1.17.0 的 26 节点原生 Chatflow**。问题分类、知识检索、参数抽取、Code 校验、条件分支、新交易文件上传、HTTP 工具、结果自检、回答表达和会话变量写回都在 Dify 中完成。
 
 同一套只读分析工具还分别接入了 **Dify 插件**、**OpenAPI 自定义工具** 与 **MCP Server**，用于验证工具层的可复用性与协议落地。仓库不包含另建的前端聊天页面，交互入口是 Dify 自己的 Web App。
 
@@ -13,9 +13,9 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
 | 项目 | 当前状态 |
 |---|---|
 | Dify 应用 | `RetailOps Copilot - dddify完整版`，App ID `aaa33416-b458-48af-a994-4bf358d392d8` |
-| 发布版本 | `支持上传新数据集`，`version_number=12` |
+| 发布版本 | `检查清单修复`，`version_number=13` |
 | Web App | `http://127.0.0.1/chat/LhPxuslRYEgFPnxG` |
-| 原生编排 | **25 个真实 Dify 节点**；支持上传新交易文档并绑定当前会话；不是 HTTP 聊天代理套壳 |
+| 原生编排 | **26 个真实 Dify 节点**；支持上传新交易文档并绑定当前会话；检查清单 0 问题；不是 HTTP 聊天代理套壳 |
 | 原生知识库 | 5 份口径手册、**47 chunks**、`bge-m3` high-quality 索引、hybrid Top K=4 |
 | 数据后端 | Docker 容器 `retailops-copilot` healthy；SQLite 只读；**541,909 行**、38 个国家/地区、4,338 位可识别客户 |
 | 确定性工具 | 6 个 `POST /tools/*`；参数化 SQL；无任意 SQL 工具 |
@@ -32,7 +32,7 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
                               ┌─────────────────────────────────────┐
                               │            Dify 1.17.0              │
                               │                                     │
-  用户上传新交易文件 ────────► │  25 节点原生 Chatflow               │
+  用户上传新交易文件 ────────► │  26 节点原生 Chatflow               │
                               │  ├─ Code：组装本轮问题 + 历史槽位   │
                               │  ├─ Question Classifier 四分类      │
                               │  ├─ 原生 Knowledge Retrieval         │
@@ -69,7 +69,7 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
 - **工具后端**：日期/枚举校验后的确定性计算，所有金额、订单数、客户数、取消额和 RFM 指标均由参数化 SQL 得出。
 - **插件 / OpenAPI / MCP**：只是同一套工具的不同协议入口，不是三套重复业务实现。
 
-## Dify 原生 25 节点
+## Dify 原生 26 节点
 
 ```text
 开始

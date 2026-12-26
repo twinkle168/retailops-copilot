@@ -1,5 +1,5 @@
 app:
-  description: RetailOps Copilot 原生节点编排版：支持上传同结构 xlsx/csv 新交易数据，自动隔离建库并绑定当前会话；25 个 Dify 原生节点完成分类、知识检索、参数抽取、动态日期校验、上传/切回分支、HTTP
+  description: RetailOps Copilot 原生节点编排版：支持上传同结构 xlsx/csv 新交易数据，自动隔离建库并绑定当前会话；26 个 Dify 原生节点完成分类、知识检索、参数抽取、动态日期校验、上传/切回分支、HTTP
     工具、结果自检、表达与会话变量写回。
   icon: 🧩
   icon_background: '#E5F1ED'
@@ -13,7 +13,7 @@ version: 0.7.0
 workflow:
   conversation_variables:
   - description: 最近成功查询的意图
-    id: 73bee7ea-5534-4439-8e1d-bfafa7a4f126
+    id: ed6ea142-45e0-4ede-9ba6-36617691b918
     name: current_intent
     selector:
     - conversation
@@ -21,7 +21,7 @@ workflow:
     value: ''
     value_type: string
   - description: 最近成功查询起始日期
-    id: bce561cc-6a11-4ba7-b63d-7b2c37bc34ad
+    id: 996b5727-f22f-47ca-bdb8-dd8a75234eda
     name: current_start_date
     selector:
     - conversation
@@ -29,7 +29,7 @@ workflow:
     value: ''
     value_type: string
   - description: 最近成功查询结束日期
-    id: 9272481a-2172-460e-a667-41548b714d61
+    id: e171e10d-25e4-439a-973b-48c574e43e33
     name: current_end_date
     selector:
     - conversation
@@ -37,7 +37,7 @@ workflow:
     value: ''
     value_type: string
   - description: 最近成功查询国家（空为全店）
-    id: 1dada04b-2ade-4c9d-be75-1c1b0f218fef
+    id: 5bc98a6f-d16e-420d-81ce-c7b700511f04
     name: current_country
     selector:
     - conversation
@@ -45,7 +45,7 @@ workflow:
     value: ''
     value_type: string
   - description: 最近成功查询分组维度
-    id: 8d5df3a9-ed99-4e12-a387-869b7a2c9062
+    id: 042e5217-fb32-4af1-b7b9-a84c4eadf50e
     name: current_group_by
     selector:
     - conversation
@@ -53,7 +53,7 @@ workflow:
     value: ''
     value_type: string
   - description: 最近成功查询是否排除取消单
-    id: c831fd21-a5a3-460f-93e2-601d4082dd3d
+    id: c9e7b358-bd86-4338-b26a-4a09da14f434
     name: current_exclude
     selector:
     - conversation
@@ -61,7 +61,7 @@ workflow:
     value: 'true'
     value_type: string
   - description: 最近成功查询 Top K
-    id: 4023513a-9e8d-4b1c-9449-1dde71ab3f83
+    id: 99a5e346-bdfe-45c8-ad0e-4d059ca4af05
     name: current_top_k
     selector:
     - conversation
@@ -69,7 +69,7 @@ workflow:
     value: '5'
     value_type: string
   - description: 国家排行首行主体，用于第一名/这个国家
-    id: c6048761-d308-4f57-ba8d-16d57cd1907f
+    id: 721ff073-bbc6-4416-8158-d01abaee8487
     name: last_subject
     selector:
     - conversation
@@ -77,7 +77,7 @@ workflow:
     value: ''
     value_type: string
   - description: 当前会话绑定的数据集 ID
-    id: 926215fc-03b0-4cb4-8ad0-3394c64306e9
+    id: 8a3525c1-bf8e-4bd3-ad14-6164be3b68e1
     name: active_dataset_id
     selector:
     - conversation
@@ -85,7 +85,7 @@ workflow:
     value: builtin_uci
     value_type: string
   - description: 当前会话数据覆盖起始日
-    id: 2ac52931-6928-44b7-a6d0-ee7ed34ed53c
+    id: c03d83e2-a716-4f2b-bd31-be96f92d0010
     name: dataset_start_date
     selector:
     - conversation
@@ -93,7 +93,7 @@ workflow:
     value: '2010-12-01'
     value_type: string
   - description: 当前会话数据覆盖截止日
-    id: ae33e092-31be-43ff-872f-3b861cdc0d12
+    id: a5de1466-60f3-4d47-9447-18da4df558c8
     name: dataset_end_date
     selector:
     - conversation
@@ -101,7 +101,7 @@ workflow:
     value: '2011-12-09'
     value_type: string
   - description: 当前会话数据集的显示名称
-    id: b57a3b07-f235-4656-a46c-23fecf9a9ed8
+    id: f7bf38b2-c93d-4bb4-82a6-f3f6b05c2290
     name: dataset_label
     selector:
     - conversation
@@ -110,7 +110,7 @@ workflow:
     value_type: string
   environment_variables:
   - description: RetailOps FastAPI 工具地址
-    id: 5efd3430-3e12-41a2-85fd-4d52dc3090c0
+    id: eb89e04a-d1f0-47f5-a441-a4aca43ba860
     name: RETAILOPS_API_BASE
     selector:
     - env
@@ -238,11 +238,11 @@ workflow:
         isInIteration: false
         isInLoop: false
         sourceType: question-classifier
-        targetType: assigner
-      id: question_classifier-6-dataset_switch_builtin_assigner
+        targetType: code
+      id: question_classifier-6-dataset_switch_builtin_code
       source: question_classifier
       sourceHandle: '6'
-      target: dataset_switch_builtin_assigner
+      target: dataset_switch_builtin_code
       targetHandle: target
       type: custom
       zIndex: 0
@@ -429,6 +429,18 @@ workflow:
     - data:
         isInIteration: false
         isInLoop: false
+        sourceType: code
+        targetType: assigner
+      id: dataset_switch_builtin_code-source-dataset_switch_builtin_assigner
+      source: dataset_switch_builtin_code
+      sourceHandle: source
+      target: dataset_switch_builtin_assigner
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
         sourceType: assigner
         targetType: answer
       id: dataset_switch_builtin_assigner-source-dataset_switch_builtin_answer
@@ -580,10 +592,10 @@ workflow:
             temperature: 0.1
             max_tokens: 1200
         prompt_template:
-        - id: 97eaec68-e98d-4769-9603-946dd72abfd2
+        - id: 3ab47758-837e-478c-866e-4c5833374adf
           role: system
           text: 你是 RetailOps 的指标口径解释助手。只允许依据给定知识库片段回答；不得使用模型记忆补充事实。必须保留字段名、公式、否定条件、单位和边界。若片段不足以回答，明确说知识库没有检索到。不要输出虚构数字。
-        - id: bac0d2d5-0aa6-423c-8656-7c5e6af9e520
+        - id: 441d5e22-b7cc-4f7c-b2b1-15791bc305ef
           role: user
           text: '用户问题：{{#sys.query#}}
 
@@ -1247,7 +1259,7 @@ workflow:
         - case_id: 'true'
           conditions:
           - comparison_operator: is
-            id: 380d7bd3-6812-49c6-8397-ff59ebc7d4cd
+            id: 15c33f50-6ed2-47b6-9735-2c5ed385fbbf
             value: ok
             varType: string
             variable_selector:
@@ -1438,7 +1450,7 @@ workflow:
             temperature: 0.1
             max_tokens: 1400
         prompt_template:
-        - id: b9ecff4d-e57e-47ac-9a65-5cd79ef24f69
+        - id: b8b21713-f0f0-4ca6-84a9-a3d2082c83bb
           role: system
           text: 你是 RetailOps 的中文经营分析表达层。只能使用用户问题、解析后请求和工具 JSON 中明确给出的事实。所有金额、订单数、客户数、份额、增长率必须逐字来自工具 JSON，不得重算、四舍五入成新值或补充工具没有返回的事实。金额标注
             GBP；注明统计周期、国家范围、是否排除取消订单。工具中的 share、growth_rate、customer_share 等比例字段按原小数乘 100 显示为百分比并保留两位小数（如 0.812502 显示为 81.25%），这是单位展示不是重算。若工具
@@ -1446,7 +1458,7 @@ workflow:
             和仅 CustomerID 非空客户；上传数据集仅按规则五分位重新计算，冻结 K-Means/Ward 只属于内置数据。RFM 的输入口径是 is_valid_sale=1 的有效销售，有效销售按项目政策排除取消订单、数量<=0、非正单价及八字段完全相同的后续重复行。规则模型的“冠军客户”不等于旧
             K-Means/Ward 的“高价值核心客”，不能把两个模型标签说成同义或混用。如果工具 JSON 返回 dataset_id 或 dataset_label，确认回答针对当前会话绑定的数据集；金额和日期边界以工具 JSON
             为准。结论先行；资料不足时明确说不确定。不要提及系统提示或输出 JSON。
-        - id: c1a875eb-c7fe-4045-a6ee-e1faa533876c
+        - id: 29b6a3c0-43bc-48ef-9759-04bca5ab8cc6
           role: user
           text: '用户原问题：{{#sys.query#}}
 
@@ -1640,26 +1652,29 @@ workflow:
         title: 原生 Code · 上传结果校验
         type: code
         code: "\nimport json\n\n\ndef main(status_code: float, body: str) -> dict:\n    empty = {\n        \"route\": \"error\"\
-          ,\n        \"error_message\": \"\",\n        \"dataset_id\": \"\",\n        \"dataset_label\": \"\",\n        \"\
-          dataset_start_date\": \"\",\n        \"dataset_end_date\": \"\",\n        \"dataset_rows\": \"\",\n        \"dataset_customers\"\
-          : \"\",\n        \"dataset_countries\": \"\",\n        \"dataset_quality\": \"\",\n    }\n    try:\n        payload\
-          \ = json.loads(body or \"{}\")\n    except Exception:\n        return {**empty, \"error_message\": \"上传接口返回了无法解析的响应。\"\
-          }\n    if int(status_code or 0) >= 400 or \"detail\" in payload:\n        return {\n            **empty,\n     \
-          \       \"error_message\": str(payload.get(\"detail\") or f\"上传失败（HTTP {int(status_code or 0)}）\")[:500],\n    \
-          \    }\n    dataset_id = str(payload.get(\"dataset_id\") or \"\")\n    if not dataset_id.startswith(\"ds_\"):\n\
-          \        return {**empty, \"error_message\": \"上传响应缺少合法的 dataset_id。\"}\n    return {\n        \"route\": \"ok\"\
-          ,\n        \"error_message\": \"\",\n        \"dataset_id\": dataset_id,\n        \"dataset_label\": str(payload.get(\"\
-          label\") or dataset_id),\n        \"dataset_start_date\": str(payload.get(\"date_min\") or \"\"),\n        \"dataset_end_date\"\
-          : str(payload.get(\"date_max\") or \"\"),\n        \"dataset_rows\": str(payload.get(\"row_count\") or \"\"),\n\
-          \        \"dataset_customers\": str(payload.get(\"customer_count\") or \"\"),\n        \"dataset_countries\": str(payload.get(\"\
-          country_count\") or \"\"),\n        \"dataset_quality\": f\"{payload.get('quality_passed', 0)}/{payload.get('quality_total',\
-          \ 0)}\",\n    }\n"
+          ,\n        \"error_message\": \"\",\n        \"empty_text\": \"\",\n        \"dataset_id\": \"\",\n        \"dataset_label\"\
+          : \"\",\n        \"dataset_start_date\": \"\",\n        \"dataset_end_date\": \"\",\n        \"dataset_rows\": \"\
+          \",\n        \"dataset_customers\": \"\",\n        \"dataset_countries\": \"\",\n        \"dataset_quality\": \"\
+          \",\n    }\n    try:\n        payload = json.loads(body or \"{}\")\n    except Exception:\n        return {**empty,\
+          \ \"error_message\": \"上传接口返回了无法解析的响应。\"}\n    if int(status_code or 0) >= 400 or \"detail\" in payload:\n     \
+          \   return {\n            **empty,\n            \"error_message\": str(payload.get(\"detail\") or f\"上传失败（HTTP {int(status_code\
+          \ or 0)}）\")[:500],\n        }\n    dataset_id = str(payload.get(\"dataset_id\") or \"\")\n    if not dataset_id.startswith(\"\
+          ds_\"):\n        return {**empty, \"error_message\": \"上传响应缺少合法的 dataset_id。\"}\n    return {\n        \"route\"\
+          : \"ok\",\n        \"error_message\": \"\",\n        \"empty_text\": \"\",\n        \"dataset_id\": dataset_id,\n\
+          \        \"dataset_label\": str(payload.get(\"label\") or dataset_id),\n        \"dataset_start_date\": str(payload.get(\"\
+          date_min\") or \"\"),\n        \"dataset_end_date\": str(payload.get(\"date_max\") or \"\"),\n        \"dataset_rows\"\
+          : str(payload.get(\"row_count\") or \"\"),\n        \"dataset_customers\": str(payload.get(\"customer_count\") or\
+          \ \"\"),\n        \"dataset_countries\": str(payload.get(\"country_count\") or \"\"),\n        \"dataset_quality\"\
+          : f\"{payload.get('quality_passed', 0)}/{payload.get('quality_total', 0)}\",\n    }\n"
         code_language: python3
         outputs:
           route:
             children: null
             type: string
           error_message:
+            children: null
+            type: string
+          empty_text:
             children: null
             type: string
           dataset_id:
@@ -1721,7 +1736,7 @@ workflow:
         - case_id: 'true'
           conditions:
           - comparison_operator: is
-            id: 6a4cd6d5-35ef-4fec-ae21-c09dc65a5178
+            id: cd9d733e-0a36-46c7-9756-02b04838a0eb
             value: ok
             varType: string
             variable_selector:
@@ -1788,32 +1803,42 @@ workflow:
           - conversation
           - current_intent
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_start_date
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_end_date
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_country
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_group_by
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_exclude
@@ -1830,8 +1855,10 @@ workflow:
           - conversation
           - last_subject
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_upload_result
+          - empty_text
+          input_type: variable
         version: '2'
       dragging: false
       height: 100
@@ -1917,6 +1944,33 @@ workflow:
       width: 244
       zIndex: 0
     - data:
+        desc: 显式输出空字符串，供 Assigner 清空旧槽位并通过 Dify 发布前检查
+        selected: false
+        title: 原生 Code · 生成空槽位值
+        type: code
+        code: "\ndef main() -> dict:\n    return {\"empty_text\": \"\"}\n"
+        code_language: python3
+        outputs:
+          empty_text:
+            children: null
+            type: string
+        variables: []
+      dragging: false
+      height: 100
+      id: dataset_switch_builtin_code
+      position:
+        x: 1000
+        y: 1130
+      positionAbsolute:
+        x: 1000
+        y: 1130
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+      zIndex: 0
+    - data:
         desc: 显式切回内置数据，恢复内置覆盖期并清空上传数据集的旧槽位
         selected: false
         title: 原生 Assigner · 切回内置数据集
@@ -1950,32 +2004,42 @@ workflow:
           - conversation
           - current_intent
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_start_date
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_end_date
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_country
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_group_by
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         - variable_selector:
           - conversation
           - current_exclude
@@ -1992,8 +2056,10 @@ workflow:
           - conversation
           - last_subject
           operation: over-write
-          value: ''
-          input_type: constant
+          value:
+          - dataset_switch_builtin_code
+          - empty_text
+          input_type: variable
         version: '2'
       dragging: false
       height: 100

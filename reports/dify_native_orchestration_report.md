@@ -5,7 +5,8 @@
 - 应用：`RetailOps Copilot - dddify完整版`（advanced-chat）
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
-- 已发布版本：`version_number=12`，标记 `支持上传新数据集`
+- 已发布版本：`version_number=13`，标记 `检查清单修复`
+- 当前工作流 ID：`3c74a760-65df-4c3e-9238-dc3ca8ded989`
 - Draft workflow ID：`4f2f109f-e958-46f7-be62-60978a6839af`
 - Dify 数据库实存记录（含调试期）：23 次 workflow runs、191 次 node executions
 - DSL：`dify/RetailOps_Native_Orchestration_v1.yml`（可导入模板）、`dify/RetailOps_Native_Orchestration_dify_1.17_export.yml`（从运行实例导出）
@@ -13,7 +14,7 @@
 
 ## 1. 这版如何落地
 
-应用有 **25 个真实 Dify 节点**：17 个负责基础口径/数据查询链路，8 个负责上传新交易文档、校验上传响应、切换/恢复数据集和写回会话变量。它没有调用任何聊天代理接口；数据查询只调用 `/tools/*`，上传只调用 `/datasets/upload`。
+应用有 **26 个真实 Dify 节点**：17 个负责基础口径/数据查询链路，9 个负责上传新交易文档、校验上传响应、生成空槽位值、切换/恢复数据集和写回会话变量。Dify 画布发布前检查清单显示“所有问题均已解决”。它没有调用任何聊天代理接口；数据查询只调用 `/tools/*`，上传只调用 `/datasets/upload`。
 
 ## 2. 实际节点图
 
@@ -64,7 +65,7 @@
 | 16 | answer | 输出经营分析 | 输出数据类回答 |
 | 17 | answer | 输出校验/工具错误 | 输出参数或日期错误 |
 
-### 数据集管理 8 个节点
+### 数据集管理 9 个节点
 
 | # | Dify 节点类型 | 节点标题 | 职责 |
 |---:|---|---|---|
@@ -74,8 +75,9 @@
 | 21 | assigner | 原生 Assigner · 绑定新数据集并清空旧槽位 | 写 `active_dataset_id` 与动态覆盖期；清空旧查询槽位防串库 |
 | 22 | answer | 输出 · 新数据集已激活 | 返回新数据集信息与后续提问示例 |
 | 23 | answer | 输出 · 上传失败 | 说明失败原因并保持原绑定不变 |
-| 24 | assigner | 原生 Assigner · 切回内置数据集 | 恢复 `builtin_uci` 与内置覆盖期并清空旧槽位 |
-| 25 | answer | 输出 · 已切回内置数据 | 确认已恢复内置原始数据 |
+| 24 | code | 原生 Code · 生成空槽位值 | 显式输出空字符串，避免 Assigner 使用空常量触发检查清单 |
+| 25 | assigner | 原生 Assigner · 切回内置数据集 | 恢复 `builtin_uci` 与内置覆盖期并清空旧槽位 |
+| 26 | answer | 输出 · 已切回内置数据 | 确认已恢复内置原始数据 |
 
 ## 3. 原生知识库
 

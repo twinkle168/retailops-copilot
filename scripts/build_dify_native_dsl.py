@@ -563,6 +563,7 @@ def main(status_code: float, body: str) -> dict:
     empty = {
         "route": "error",
         "error_message": "",
+        "empty_text": "",
         "dataset_id": "",
         "dataset_label": "",
         "dataset_start_date": "",
@@ -587,6 +588,7 @@ def main(status_code: float, body: str) -> dict:
     return {
         "route": "ok",
         "error_message": "",
+        "empty_text": "",
         "dataset_id": dataset_id,
         "dataset_label": str(payload.get("label") or dataset_id),
         "dataset_start_date": str(payload.get("date_min") or ""),
@@ -596,6 +598,12 @@ def main(status_code: float, body: str) -> dict:
         "dataset_countries": str(payload.get("country_count") or ""),
         "dataset_quality": f"{payload.get('quality_passed', 0)}/{payload.get('quality_total', 0)}",
     }
+'''
+
+
+BUILTIN_SWITCH_CODE = r'''
+def main() -> dict:
+    return {"empty_text": ""}
 '''
 
 
@@ -659,6 +667,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
     upload_assigner = "dataset_upload_assigner"
     upload_answer_ok = "dataset_upload_answer_ok"
     upload_answer_error = "dataset_upload_answer_error"
+    switch_code = "dataset_switch_builtin_code"
     switch_assigner = "dataset_switch_builtin_assigner"
     switch_answer = "dataset_switch_builtin_answer"
 
@@ -1093,7 +1102,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                     **{
                         name: {"children": None, "type": "string"}
                         for name in (
-                            "route", "error_message", "dataset_id", "dataset_label",
+                            "route", "error_message", "empty_text", "dataset_id", "dataset_label",
                             "dataset_start_date", "dataset_end_date", "dataset_rows",
                             "dataset_customers", "dataset_countries", "dataset_quality",
                         )
@@ -1141,14 +1150,14 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                     {"variable_selector": ["conversation", "dataset_start_date"], "operation": "over-write", "value": [upload_result, "dataset_start_date"], "input_type": "variable"},
                     {"variable_selector": ["conversation", "dataset_end_date"], "operation": "over-write", "value": [upload_result, "dataset_end_date"], "input_type": "variable"},
                     {"variable_selector": ["conversation", "dataset_label"], "operation": "over-write", "value": [upload_result, "dataset_label"], "input_type": "variable"},
-                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
                     {"variable_selector": ["conversation", "current_exclude"], "operation": "over-write", "value": "true", "input_type": "constant"},
                     {"variable_selector": ["conversation", "current_top_k"], "operation": "over-write", "value": "5", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": [upload_result, "empty_text"], "input_type": "variable"},
                 ],
                 "version": "2",
             },
@@ -1192,6 +1201,20 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             },
         ),
         _node(
+            switch_code,
+            "code",
+            "原生 Code · 生成空槽位值",
+            1000,
+            1130,
+            {
+                "code": BUILTIN_SWITCH_CODE,
+                "code_language": "python3",
+                "outputs": {"empty_text": {"children": None, "type": "string"}},
+                "variables": [],
+            },
+            desc="显式输出空字符串，供 Assigner 清空旧槽位并通过 Dify 发布前检查",
+        ),
+        _node(
             switch_assigner,
             "assigner",
             "原生 Assigner · 切回内置数据集",
@@ -1203,14 +1226,14 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                     {"variable_selector": ["conversation", "dataset_start_date"], "operation": "over-write", "value": "2010-12-01", "input_type": "constant"},
                     {"variable_selector": ["conversation", "dataset_end_date"], "operation": "over-write", "value": "2011-12-09", "input_type": "constant"},
                     {"variable_selector": ["conversation", "dataset_label"], "operation": "over-write", "value": "内置 UCI Online Retail", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": "", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
                     {"variable_selector": ["conversation", "current_exclude"], "operation": "over-write", "value": "true", "input_type": "constant"},
                     {"variable_selector": ["conversation", "current_top_k"], "operation": "over-write", "value": "5", "input_type": "constant"},
-                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": [switch_code, "empty_text"], "input_type": "variable"},
                 ],
                 "version": "2",
             },
@@ -1243,7 +1266,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
         _edge(classify, answer_scope, "question-classifier", "answer", "3"),
         _edge(classify, answer_clarify, "question-classifier", "answer", "4"),
         _edge(classify, upload_http, "question-classifier", "http-request", "5"),
-        _edge(classify, switch_assigner, "question-classifier", "assigner", "6"),
+        _edge(classify, switch_code, "question-classifier", "code", "6"),
         _edge(knowledge, llm_definition, "knowledge-retrieval", "llm"),
         _edge(llm_definition, answer_definition, "llm", "answer"),
         _edge(parameter_extract, router, "parameter-extractor", "code"),
@@ -1259,6 +1282,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
         _edge(upload_branch, upload_assigner, "if-else", "assigner", "true"),
         _edge(upload_branch, upload_answer_error, "if-else", "answer", "false"),
         _edge(upload_assigner, upload_answer_ok, "assigner", "answer"),
+        _edge(switch_code, switch_assigner, "code", "assigner"),
         _edge(switch_assigner, switch_answer, "assigner", "answer"),
     ]
     conversation_variables = [
@@ -1277,7 +1301,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
     ]
     return {
         "app": {
-            "description": "RetailOps Copilot 原生节点编排版：支持上传同结构 xlsx/csv 新交易数据，自动隔离建库并绑定当前会话；25 个 Dify 原生节点完成分类、知识检索、参数抽取、动态日期校验、上传/切回分支、HTTP 工具、结果自检、表达与会话变量写回。",
+            "description": "RetailOps Copilot 原生节点编排版：支持上传同结构 xlsx/csv 新交易数据，自动隔离建库并绑定当前会话；26 个 Dify 原生节点完成分类、知识检索、参数抽取、动态日期校验、上传/切回分支、HTTP 工具、结果自检、表达与会话变量写回。",
             "icon": "🧩",
             "icon_background": "#E5F1ED",
             "icon_type": "emoji",

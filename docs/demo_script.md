@@ -6,7 +6,7 @@
 
 口播：RetailOps Copilot 的重点是让确定性经营分析工具真正进入 Dify 原生编排，而不是把聊天页面套一个后端。大模型和节点编排在 Dify，金额、排名、RFM、取消订单和报告数据由只读 SQL 工具计算。
 
-画面：Dify 应用 `RetailOps Copilot - dddify完整版` 的 25 节点画布。
+画面：Dify 应用 `RetailOps Copilot - dddify完整版` 的 26 节点画布。
 
 ## 0:20–1:00 原生聊天链路
 
@@ -81,4 +81,4 @@ docker ps --filter name=retailops-copilot
 curl.exe http://127.0.0.1:8001/api/health
 ```
 
-收尾：这个项目落地的是 Dify 25 节点原生编排、聊天上传新交易数据并绑定会话、Dify 插件/OpenAPI 工具接入与 MCP 协议验证；所有服务只在本机运行，证据在 `reports/` 与 `docs/screenshots/`。
+收尾：这个项目落地的是 Dify 26 节点原生编排、聊天上传新交易数据并绑定会话、Dify 插件/OpenAPI 工具接入与 MCP 协议验证；所有服务只在本机运行，证据在 `reports/` 与 `docs/screenshots/`。

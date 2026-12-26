@@ -4,7 +4,7 @@
 
 ## 交付物
 
-- `RetailOps_Native_Orchestration_v1.yml`：可由脚本重建的 25 节点原生编排模板。
+- `RetailOps_Native_Orchestration_v1.yml`：可由脚本重建的 26 节点原生编排模板。
 - `RetailOps_Native_Orchestration_dify_1.17_export.yml`：从本机 Dify 1.17.0 运行实例导出的 DSL。
 - `RetailOps_Native_Orchestration.md`：节点职责、会话变量、结果自检与路由说明。
 - `plugin/`：自研 Dify 插件源码，注册 6 个零售分析工具。
@@ -20,8 +20,8 @@
 - 应用：`RetailOps Copilot - dddify完整版`
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
-- 已发布版本：`version_number=12`，标记 `支持上传新数据集`
-- 节点数：25
+- 已发布版本：`version_number=13`，标记 `检查清单修复`
+- 节点数：26
 - 原生知识库：5 份口径文档、47 chunks、`bge-m3` high-quality 索引与 hybrid 检索
 
 实际链路：

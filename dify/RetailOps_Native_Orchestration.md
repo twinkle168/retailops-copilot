@@ -4,12 +4,12 @@
 
 - 应用：`RetailOps Copilot - dddify完整版`
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
-- 发布版本：`支持上传新数据集`，`version_number=12`
+- 发布版本：`检查清单修复`，`version_number=13`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
 - 可从运行实例导出：`dify/RetailOps_Native_Orchestration_dify_1.17_export.yml`
 - 完整实跑矩阵：`reports/dify_native_orchestration_report.md`
 
-这一版把职责显式拆在 Dify 里。“工具只负责算数，LLM 只负责理解与表达”，关键节点用 Code 或条件分支校验。实际图比最初蓝图多了“会话上下文前置 Code”“工具结果自检 Code”，并增加“上传新交易数据文件”“切回内置数据”两条数据集管理分支，共 25 个真实节点。
+这一版把职责显式拆在 Dify 里。“工具只负责算数，LLM 只负责理解与表达”，关键节点用 Code 或条件分支校验。实际图比最初蓝图多了“会话上下文前置 Code”“工具结果自检 Code”，并增加“上传新交易数据文件”“切回内置数据”两条数据集管理分支，共 26 个真实节点。
 
 ```text
 开始

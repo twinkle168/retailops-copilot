@@ -4,9 +4,10 @@
 - Dify：`1.17.0`，应用 `RetailOps Copilot - dddify完整版`
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
-- 已发布版本：`version_number=12`，标记 `支持上传新数据集`
-- 当前工作流 ID：`9ea200c3-435a-49f5-8733-58750d6586bd`
-- 原生节点：25 个（原基础链路 17 + 数据集管理 8）
+- 已发布版本：`version_number=13`，标记 `检查清单修复`
+- 当前工作流 ID：`3c74a760-65df-4c3e-9238-dc3ca8ded989`
+- 原生节点：26 个（原基础链路 17 + 数据集管理 9）
+- Dify 画布检查清单：`所有问题均已解决`
 - 工具后端：Docker 容器 `retailops-copilot`，启用 `RETAILOPS_UPLOADS_DIR=/app/data/uploads`
 
 ## 1. 上传格式与安全处理
@@ -39,12 +40,12 @@ Start（sys.files）
   → Code：校验响应并提取 dataset_id / 日期范围 / 行数 / 客户数 / 质量
   → IF route == ok
       ├─ true → Assigner：写 active_dataset_id/dataset_start_date/dataset_end_date/dataset_label，
-      │         同时清空旧 current_* 与 last_subject
+      │         同时引用 Code 输出的 empty_text 清空旧 current_* 与 last_subject
       │       → Answer：显示新数据集信息
       └─ false → Answer：上传失败；原会话绑定与槽位保持不变
 ```
 
-上传失败不会切换数据集。后续普通查询由 Router Code 将当前 `active_dataset_id` 注入 6 个工具 JSON；日期边界使用 `dataset_start_date`/`dataset_end_date` 动态判断，不再写死 UCI 日期。
+上传失败不会切换数据集。后续普通查询由 Router Code 将当前 `active_dataset_id` 注入 6 个工具 JSON；日期边界使用 `dataset_start_date`/`dataset_end_date` 动态判断，不再写死 UCI 日期。两个 Assigner 清空旧槽位时不再使用空字符串常量，而引用 Code 输出 `empty_text`，因此 Dify 前端检查清单无“变量不能为空”问题。
 
 ## 3. 真实端到端样例
 
