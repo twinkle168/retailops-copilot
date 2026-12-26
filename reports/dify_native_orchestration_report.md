@@ -5,15 +5,15 @@
 - 应用：`RetailOps Copilot - dddify完整版`（advanced-chat）
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
-- 已发布版本：`version_number=10`，标记 `dddify完整版`
+- 已发布版本：`version_number=12`，标记 `支持上传新数据集`
 - Draft workflow ID：`4f2f109f-e958-46f7-be62-60978a6839af`
 - Dify 数据库实存记录（含调试期）：23 次 workflow runs、191 次 node executions
 - DSL：`dify/RetailOps_Native_Orchestration_v1.yml`（可导入模板）、`dify/RetailOps_Native_Orchestration_dify_1.17_export.yml`（从运行实例导出）
-- 截图：`docs/screenshots/dify-native-workflow.png`、`docs/screenshots/dify-native-chat.png`
+- 截图：`docs/screenshots/dify-upload-dataset.png`、`docs/screenshots/dify-upload-switch-builtin.png`
 
 ## 1. 这版如何落地
 
-应用有 **17 个真实 Dify 节点**，在 Dify 内完成问题分类、口径检索、参数抽取、校验、工具选择、结果自检、表达和会话变量写回。它不是聊天代理套壳，没有调用任何聊天代理接口，只调用 `/tools/*` 中的确定性只读工具。
+应用有 **25 个真实 Dify 节点**：17 个负责基础口径/数据查询链路，8 个负责上传新交易文档、校验上传响应、切换/恢复数据集和写回会话变量。它没有调用任何聊天代理接口；数据查询只调用 `/tools/*`，上传只调用 `/datasets/upload`。
 
 ## 2. 实际节点图
 
@@ -42,7 +42,7 @@
                  → Answer
 ```
 
-### 17 个节点清单
+### 基础查询 17 个节点
 
 | # | Dify 节点类型 | 节点标题 | 职责 |
 |---:|---|---|---|
@@ -63,6 +63,19 @@
 | 15 | assigner | 原生会话变量赋值 · 仅成功路径 | 更新 `current_*` / `last_subject` |
 | 16 | answer | 输出经营分析 | 输出数据类回答 |
 | 17 | answer | 输出校验/工具错误 | 输出参数或日期错误 |
+
+### 数据集管理 8 个节点
+
+| # | Dify 节点类型 | 节点标题 | 职责 |
+|---:|---|---|---|
+| 18 | http-request | 原生 HTTP · 上传并构建新数据集 | `form-data` 将 `sys.files` multipart 发到 `/datasets/upload` |
+| 19 | code | 原生 Code · 上传结果校验 | 检查 HTTP 状态，解析 `dataset_id`、标签、行数、客户数、覆盖期与质量闸门 |
+| 20 | if-else | IF · 新数据集是否构建成功 | 成功才进入绑定，失败只输出错误 |
+| 21 | assigner | 原生 Assigner · 绑定新数据集并清空旧槽位 | 写 `active_dataset_id` 与动态覆盖期；清空旧查询槽位防串库 |
+| 22 | answer | 输出 · 新数据集已激活 | 返回新数据集信息与后续提问示例 |
+| 23 | answer | 输出 · 上传失败 | 说明失败原因并保持原绑定不变 |
+| 24 | assigner | 原生 Assigner · 切回内置数据集 | 恢复 `builtin_uci` 与内置覆盖期并清空旧槽位 |
+| 25 | answer | 输出 · 已切回内置数据 | 确认已恢复内置原始数据 |
 
 ## 3. 原生知识库
 
@@ -87,6 +100,10 @@
 | `current_exclude` | 是否排除取消单（字符串 true/false） |
 | `current_top_k` | Top K |
 | `last_subject` | 国家排行首行主体，用于“第一名/这个国家” |
+| `active_dataset_id` | 当前绑定的数据集：`builtin_uci` 或上传返回的 `ds_xxx` |
+| `dataset_start_date` | 当前数据集真实覆盖起始日 |
+| `dataset_end_date` | 当前数据集真实覆盖截止日 |
+| `dataset_label` | 当前数据集显示名 |
 
 只有校验成功且 HTTP 工具正常返回的路径才进入 Assigner；错误路径不覆盖上一轮有效槽位。
 

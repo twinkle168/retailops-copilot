@@ -4,12 +4,12 @@
 
 - 应用：`RetailOps Copilot - dddify完整版`
 - App ID：`aaa33416-b458-48af-a994-4bf358d392d8`
-- 发布版本：`dddify完整版`，`version_number=10`
+- 发布版本：`支持上传新数据集`，`version_number=12`
 - Web App：`http://127.0.0.1/chat/LhPxuslRYEgFPnxG`
 - 可从运行实例导出：`dify/RetailOps_Native_Orchestration_dify_1.17_export.yml`
 - 完整实跑矩阵：`reports/dify_native_orchestration_report.md`
 
-这一版把职责显式拆在 Dify 里。“工具只负责算数，LLM 只负责理解与表达”，关键节点用 Code 或条件分支校验。实际图比最初蓝图多了“会话上下文前置 Code”“工具结果自检 Code”，并把知识检索/LLM/HTTP/Assigner 串成 17 个真实节点。
+这一版把职责显式拆在 Dify 里。“工具只负责算数，LLM 只负责理解与表达”，关键节点用 Code 或条件分支校验。实际图比最初蓝图多了“会话上下文前置 Code”“工具结果自检 Code”，并增加“上传新交易数据文件”“切回内置数据”两条数据集管理分支，共 25 个真实节点。
 
 ```text
 开始
@@ -44,7 +44,7 @@
 
 ## 会话变量
 
-说明：上图为最初蓝图。实际落地时为了保证“再看 11 月”等短追问正确，Dify 画布采用 `开始 → Code 组装上下文 → Question Classifier`，分类器输出再进入 Knowledge Retrieval 或 Parameter Extractor；工具返回后增加一个 Code 结果自检节点，再进入 LLM 和 Assigner，因此实际共 17 个节点。实际连线和导出节点以 `RetailOps_Native_Orchestration_dify_1.17_export.yml` 为准。
+说明：上图为基础查询蓝图。实际落地时 Code 还会读取 `sys.files` 与当前数据集会话变量；Question Classifier 共六类，除基础查询外还路由文件上传与切回内置数据。上传分支执行 `原生 HTTP multipart → Code 上传结果校验 → IF → Assigner`，成功后写入 `active_dataset_id / dataset_start_date / dataset_end_date / dataset_label` 并清空旧槽位；查询路由器再把 `dataset_id` 注入每个 `/tools/*` 请求。实际共 25 个节点，以 `RetailOps_Native_Orchestration_dify_1.17_export.yml` 为准。
 
 | 变量 | 示例 | 更新规则 |
 |---|---|---|

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Iterator
 
@@ -12,8 +13,29 @@ class DatabaseNotReadyError(RuntimeError):
     pass
 
 
+_ACTIVE_DATASET_ID: ContextVar[str | None] = ContextVar("retailops_active_dataset_id", default=None)
+_ACTIVE_DATABASE_PATH: ContextVar[Path | None] = ContextVar("retailops_active_database_path", default=None)
+
+
+@contextmanager
+def use_database_path(dataset_id: str, path: Path) -> Iterator[None]:
+    """Bind one request/tool call to an isolated read-only SQLite database."""
+    id_token = _ACTIVE_DATASET_ID.set(dataset_id)
+    path_token = _ACTIVE_DATABASE_PATH.set(path)
+    try:
+        yield
+    finally:
+        _ACTIVE_DATABASE_PATH.reset(path_token)
+        _ACTIVE_DATASET_ID.reset(id_token)
+
+
+def current_dataset_id() -> str:
+    return _ACTIVE_DATASET_ID.get() or "builtin_uci"
+
+
 def _resolve_path(path: str | Path | None = None) -> Path:
-    target = Path(path).resolve() if path else database_path()
+    active = _ACTIVE_DATABASE_PATH.get()
+    target = Path(path).resolve() if path else (active or database_path())
     if not target.exists():
         raise DatabaseNotReadyError(
             f"数据库不存在：{target}。请先运行 python scripts/build_db.py --source <原始文件>"

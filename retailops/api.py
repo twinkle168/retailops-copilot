@@ -1,14 +1,23 @@
 from __future__ import annotations
 
 import os
+import uuid
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel, Field
 
 from .analytics.common import AnalyticsError
+from .config import max_upload_mb, uploads_dir
+from .datasets import (
+    DatasetNotFoundError,
+    DatasetValidationError,
+    get_dataset_info,
+    ingest_source_file,
+    list_datasets,
+)
 from .db import database_status
 from .tools import TOOL_DEFINITIONS, call_tool
 
@@ -50,7 +59,14 @@ def _custom_openapi() -> dict[str, Any]:
 
 app.openapi = _custom_openapi  # type: ignore[method-assign]
 
-class SalesTrendRequest(BaseModel):
+class DatasetRequest(BaseModel):
+    dataset_id: str | None = Field(
+        default=None,
+        description="省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx",
+    )
+
+
+class SalesTrendRequest(DatasetRequest):
     start_date: str = Field(examples=["2011-10-01"])
     end_date: str = Field(examples=["2011-10-31"])
     group_by: str = Field(default="country", examples=["country"])
@@ -59,7 +75,7 @@ class SalesTrendRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=100)
 
 
-class CompareRequest(BaseModel):
+class CompareRequest(DatasetRequest):
     current_start: str
     current_end: str
     previous_start: str
@@ -70,14 +86,14 @@ class CompareRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=50)
 
 
-class RfmRequest(BaseModel):
+class RfmRequest(DatasetRequest):
     segment: str | None = None
     country: str | None = None
     top_k: int = Field(default=10, ge=1, le=100)
     model: str = Field(default="rules", pattern="^(rules|kmeans|ward)$")
 
 
-class CancellationRequest(BaseModel):
+class CancellationRequest(DatasetRequest):
     start_date: str
     end_date: str
     group_by: str = "country"
@@ -85,7 +101,7 @@ class CancellationRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=50)
 
 
-class ChartRequest(BaseModel):
+class ChartRequest(DatasetRequest):
     start_date: str
     end_date: str
     chart_type: str = "line"
@@ -95,7 +111,7 @@ class ChartRequest(BaseModel):
     top_k: int = Field(default=10, ge=1, le=100)
 
 
-class ReportRequest(BaseModel):
+class ReportRequest(DatasetRequest):
     start_date: str
     end_date: str
     country: str | None = None
@@ -116,6 +132,11 @@ def health() -> dict[str, Any]:
         return {
             "status": "ok",
             "database": status,
+            "datasets": {
+                "builtin_dataset_id": "builtin_uci",
+                "uploaded_count": list_datasets()["count"] - 1,
+                "upload_enabled": True,
+            },
             "service": {
                 "name": "retailops-tool-backend",
                 "tools": len(TOOL_DEFINITIONS),
@@ -124,6 +145,64 @@ def health() -> dict[str, Any]:
         }
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/datasets/upload", tags=["datasets"], summary="上传并构建新的隔离交易数据集")
+async def upload_dataset(
+    file: UploadFile = File(..., description="与原数据同结构的 .xlsx / .xlsm / .csv 交易文件"),
+    label: str | None = Form(default=None, description="可选的数据集显示名称"),
+) -> dict[str, Any]:
+    filename = file.filename or "upload.xlsx"
+    suffix = os.path.splitext(filename)[1].lower()
+    if suffix not in {".xlsx", ".xlsm", ".csv"}:
+        raise HTTPException(status_code=422, detail="仅支持上传 .xlsx、.xlsm 或 .csv 交易数据")
+    root = uploads_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    incoming = root / f".incoming-{uuid.uuid4().hex}{suffix}"
+    max_bytes = max_upload_mb() * 1024 * 1024
+    size = 0
+    try:
+        with incoming.open("wb") as handle:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > max_bytes:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"上传文件超过限制：最大 {max_upload_mb()} MB",
+                    )
+                handle.write(chunk)
+        if size == 0:
+            raise HTTPException(status_code=422, detail="上传文件为空")
+        try:
+            result = ingest_source_file(
+                incoming,
+                original_filename=filename,
+                label=label,
+            )
+        except DatasetValidationError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return result
+    finally:
+        await file.close()
+        incoming.unlink(missing_ok=True)
+
+
+@app.get("/datasets", tags=["datasets"], summary="列出内置与已上传的数据集")
+def datasets_index() -> dict[str, Any]:
+    return list_datasets()
+
+
+@app.get("/datasets/{dataset_id}", tags=["datasets"], summary="查看指定数据集覆盖期与质量检查")
+def dataset_detail(dataset_id: str) -> dict[str, Any]:
+    try:
+        return get_dataset_info(dataset_id)
+    except DatasetNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except DatasetValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/openapi-tools.json", include_in_schema=False)

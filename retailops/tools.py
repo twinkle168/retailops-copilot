@@ -10,6 +10,7 @@ from .analytics import (
     query_sales_trend,
     run_rfm,
 )
+from .datasets import dataset_context
 
 
 def _sales_trend(args: dict[str, Any]) -> dict[str, Any]:
@@ -91,7 +92,19 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"未知工具：{name}")
     if not isinstance(arguments, dict):
         raise ValueError("tools/call 的 arguments 必须是对象")
-    return TOOL_FUNCTIONS[name](arguments)
+    payload = dict(arguments)
+    dataset_id = payload.pop("dataset_id", None)
+    with dataset_context(dataset_id) as record:
+        result = dict(TOOL_FUNCTIONS[name](payload))
+        result["dataset_id"] = record.dataset_id
+        result["dataset_label"] = record.label
+        result["dataset_kind"] = record.dataset_kind
+        if record.dataset_kind != "builtin":
+            result["dataset_notes"] = [
+                "当前结果来自上传的新交易数据集；RFM 仅使用规则五分位重新计算",
+                "冻结 K-Means/Ward 标签只属于内置原始数据，不适用于本数据集",
+            ]
+        return result
 
 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
@@ -205,4 +218,16 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
 ]
+
+# Added uniformly so MCP clients, OpenAPI callers and plugin tools can address
+# either the built-in dataset or an isolated uploaded dataset.
+for _tool in TOOL_DEFINITIONS:
+    _tool["inputSchema"]["properties"]["dataset_id"] = {
+        "anyOf": [{"type": "string"}, {"type": "null"}],
+        "description": (
+            "可选数据集 ID。省略或 builtin_uci 使用内置 UCI 数据；"
+            "上传数据使用 /datasets/upload 返回的 ds_xxx。"
+        ),
+        "default": None,
+    }
 

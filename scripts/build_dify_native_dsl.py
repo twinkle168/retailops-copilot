@@ -97,6 +97,7 @@ import json
 
 def main(
     query: str,
+    uploaded_files: list,
     current_intent: str,
     current_start_date: str,
     current_end_date: str,
@@ -105,7 +106,14 @@ def main(
     current_exclude: str,
     current_top_k: str,
     last_subject: str,
+    active_dataset_id: str,
+    dataset_start_date: str,
+    dataset_end_date: str,
+    dataset_label: str,
 ) -> dict:
+    files = uploaded_files or []
+    has_upload = bool(files)
+    uploaded_name = str(files[0].get("filename") or "交易数据文件") if files else ""
     history = {
         "current_intent": current_intent or "",
         "current_start_date": current_start_date or "",
@@ -116,13 +124,35 @@ def main(
         "current_top_k": current_top_k or "",
         "last_subject": last_subject or "",
     }
-    text = (
-        "本轮用户问题："
-        + (query or "")
-        + "\n上一轮已确认槽位（仅用于理解追问；本轮未明确说出的字段在抽取时留空，由后续代码继承）：\n"
-        + json.dumps(history, ensure_ascii=False)
+    dataset_text = (
+        "当前会话数据集："
+        + (dataset_label or "内置 UCI Online Retail")
+        + "（dataset_id="
+        + (active_dataset_id or "builtin_uci")
+        + "），数据覆盖期 "
+        + (dataset_start_date or "2010-12-01")
+        + " 至 "
+        + (dataset_end_date or "2011-12-09")
+        + "。只写月份未写年份时使用覆盖期结束年份；相对月份按该覆盖期解释。\n"
     )
-    return {"extract_query": text}
+    if has_upload:
+        text = (
+            "【本轮已上传新的交易数据文件："
+            + uploaded_name
+            + "。必须选择“上传新交易数据文件”分支。】\n"
+            + dataset_text
+            + "本轮用户附带文字："
+            + (query or "")
+        )
+    else:
+        text = (
+            dataset_text
+            + "本轮用户问题："
+            + (query or "")
+            + "\n上一轮已确认槽位（仅用于理解追问；本轮未明确说出的字段在抽取时留空，由后续代码继承）：\n"
+            + json.dumps(history, ensure_ascii=False)
+        )
+    return {"extract_query": text, "has_upload": "true" if has_upload else "false"}
 '''
 
 
@@ -133,8 +163,6 @@ import re
 from datetime import date, timedelta
 
 
-DATA_MIN = date(2010, 12, 1)
-DATA_MAX = date(2011, 12, 9)
 COUNTRIES = [
     "Australia", "Austria", "Bahrain", "Belgium", "Brazil", "Canada",
     "Channel Islands", "Cyprus", "Czech Republic", "Denmark", "EIRE",
@@ -169,26 +197,39 @@ def clean(value) -> str:
     return "" if value is None else str(value).strip()
 
 
-def parse_date(value: str, is_end: bool) -> str:
+def parse_date(value: str, is_end: bool, default_year: int) -> str:
     text = clean(value)
     if not text:
         return ""
     match = re.fullmatch(r"(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?", text)
     if not match:
         match = re.fullmatch(r"(\d{4})\s*年\s*(\d{1,2})\s*月(?:\s*(\d{1,2})\s*[日号])?", text)
+    month_only = False
+    if not match:
+        match = re.fullmatch(r"(\d{1,2})\s*月(?:\s*(\d{1,2})\s*[日号])?", text)
+        month_only = bool(match)
     if not match:
         return ""
-    year, month = int(match.group(1)), int(match.group(2))
-    day = int(match.group(3)) if match.group(3) else (calendar.monthrange(year, month)[1] if is_end else 1)
+    if month_only:
+        year, month = default_year, int(match.group(1))
+        day_text = match.group(2)
+    else:
+        year, month = int(match.group(1)), int(match.group(2))
+        day_text = match.group(3)
+    day = int(day_text) if day_text else (calendar.monthrange(year, month)[1] if is_end else 1)
     try:
         return date(year, month, day).isoformat()
     except ValueError:
         return ""
 
 
-def date_range_ok(start: str, end: str) -> bool:
+def date_range_ok(start: str, end: str, data_min: date, data_max: date) -> bool:
     try:
-        return DATA_MIN <= date.fromisoformat(start) <= date.fromisoformat(end) <= DATA_MAX
+        start_day = date.fromisoformat(start)
+        end_day = date.fromisoformat(end)
+        # Natural-month requests may start/end outside the exact first/last
+        # transaction timestamp; they are valid as long as the ranges overlap.
+        return start_day <= end_day and end_day >= data_min and start_day <= data_max
     except (TypeError, ValueError):
         return False
 
@@ -230,10 +271,22 @@ def main(
     current_exclude: str,
     current_top_k: str,
     last_subject: str,
+    active_dataset_id: str,
+    dataset_start_date: str,
+    dataset_end_date: str,
 ) -> dict:
     query = clean(user_query)
     lowered = query.lower()
     follow_up = any(cue in query for cue in FOLLOW_UP_CUES)
+    dataset_id = clean(active_dataset_id) or "builtin_uci"
+    try:
+        data_min = date.fromisoformat(clean(dataset_start_date) or "2010-12-01")
+        data_max = date.fromisoformat(clean(dataset_end_date) or "2011-12-09")
+    except ValueError:
+        data_min = date(2010, 12, 1)
+        data_max = date(2011, 12, 9)
+        dataset_id = "builtin_uci"
+    default_year = data_max.year
     intent = clean(extracted_intent).lower()
     if not intent:
         if "报告" in query or "周报" in query or "月报" in query:
@@ -249,21 +302,21 @@ def main(
     if intent not in {"sales_query", "compare", "rfm", "cancellations", "report", "data_quality"}:
         intent = clean(current_intent).lower() if follow_up and current_intent else "sales_query"
 
-    start = parse_date(extracted_start_date, False)
-    end = parse_date(extracted_end_date, True)
+    start = parse_date(extracted_start_date, False, default_year)
+    end = parse_date(extracted_end_date, True, default_year)
     only_month_start = bool(re.fullmatch(r"\d{4}[-/.]\d{1,2}", clean(extracted_start_date)))
     if only_month_start and not clean(extracted_end_date):
-        end = parse_date(extracted_start_date, True)
-    # “2011 年” is year-to-date in this dataset because records stop on 2011-12-09.
-    if end == "2011-12-31" and re.search(r"2011\s*年", query) and not re.search(r"12\s*月", query):
-        end = DATA_MAX.isoformat()
+        end = parse_date(extracted_start_date, True, default_year)
+    # A bare year means year-to-date when records stop before December 31.
+    if end == f"{default_year}-12-31" and re.search(fr"{default_year}\s*年", query) and not re.search(r"12\s*月", query):
+        end = data_max.isoformat()
     if not (start and end) and follow_up and current_start_date and current_end_date:
         start, end = clean(current_start_date), clean(current_end_date)
 
-    previous_start = parse_date(extracted_previous_start_date, False)
-    previous_end = parse_date(extracted_previous_end_date, True)
+    previous_start = parse_date(extracted_previous_start_date, False, default_year)
+    previous_end = parse_date(extracted_previous_end_date, True, default_year)
     if re.fullmatch(r"\d{4}[-/.]\d{1,2}", clean(extracted_previous_start_date)) and not clean(extracted_previous_end_date):
-        previous_end = parse_date(extracted_previous_start_date, True)
+        previous_end = parse_date(extracted_previous_start_date, True, default_year)
 
     country_ok, country = normalize_country(extracted_country)
     if not country_ok:
@@ -323,9 +376,14 @@ def main(
                         break
             if not segment and "高价值客户" in query:
                 segment = "冠军客户"
+        if dataset_id != "builtin_uci" and model != "rules":
+            return fail("当前会话使用上传的新数据集，仅自动计算规则五分位六客群；冻结的 K-Means/Ward 标签只属于内置原始数据。")
         if segment and segment not in SEGMENTS:
             return fail("无法识别 RFM 客群：" + segment)
-        payload = {"segment": segment or None, "country": country or None, "top_k": 10, "model": model}
+        payload = {
+            "segment": segment or None, "country": country or None,
+            "top_k": 10, "model": model, "dataset_id": dataset_id,
+        }
         return {
             "route": "ok", "error_message": "", "intent": intent,
             "http_path": "/tools/run-rfm",
@@ -340,9 +398,9 @@ def main(
         return fail("RetailOps Copilot - dddify完整版目前支持口径、销售、对比、取消、RFM 与报告；重复行审计不在当前支持范围内。")
 
     if not (start and end):
-        return fail("还需要明确的统计周期，例如“2011 年 10 月”或“2011-10-01 至 2011-10-31”。")
-    if not date_range_ok(start, end):
-        return fail("查询区间不在数据覆盖期 2010-12-01 至 2011-12-09 内，请调整日期。")
+        return fail(f"还需要明确的统计周期，例如“{default_year} 年 10 月”或“{default_year}-10-01 至 {default_year}-10-31”。")
+    if not date_range_ok(start, end, data_min, data_max):
+        return fail(f"查询区间不在当前数据集覆盖期 {data_min.isoformat()} 至 {data_max.isoformat()} 内，请调整日期。")
 
     group_by = clean(extracted_group_by)
     if group_by not in {"total", "country", "product", "month", "day", "segment"}:
@@ -374,6 +432,7 @@ def main(
                 "chart_type": "bar" if "柱状" in query else "line",
                 "group_by": chart_by, "country": country or None,
                 "exclude_cancellations": exclude == "true", "top_k": top_k,
+                "dataset_id": dataset_id,
             }
             return {
                 "route": "ok", "error_message": "", "intent": intent,
@@ -386,6 +445,7 @@ def main(
         payload = {
             "start_date": start, "end_date": end, "group_by": group_by,
             "country": country or None, "exclude_cancellations": exclude == "true", "top_k": top_k,
+            "dataset_id": dataset_id,
         }
         return {
             "route": "ok", "error_message": "", "intent": intent,
@@ -402,14 +462,15 @@ def main(
             previous_start = previous_end[:8] + "01"
         if not (previous_start and previous_end):
             return fail("周期对比需要本期和上期两组完整日期。")
-        if not date_range_ok(previous_start, previous_end):
-            return fail("对比基期不在数据覆盖期 2010-12-01 至 2011-12-09 内。")
+        if not date_range_ok(previous_start, previous_end, data_min, data_max):
+            return fail(f"对比基期不在当前数据集覆盖期 {data_min.isoformat()} 至 {data_max.isoformat()} 内。")
         by = group_by if group_by in {"country", "product"} else "country"
         payload = {
             "current_start": start, "current_end": end,
             "previous_start": previous_start, "previous_end": previous_end,
             "country": country or None, "exclude_cancellations": exclude == "true",
             "by": by, "top_k": top_k if top_k <= 50 else 5,
+            "dataset_id": dataset_id,
         }
         return {
             "route": "ok", "error_message": "", "intent": intent,
@@ -425,6 +486,7 @@ def main(
         payload = {
             "start_date": start, "end_date": end, "group_by": group_by,
             "country": country or None, "top_k": min(top_k, 50),
+            "dataset_id": dataset_id,
         }
         return {
             "route": "ok", "error_message": "", "intent": intent,
@@ -437,7 +499,10 @@ def main(
 
     if intent == "report":
         title = "经营周报" if "周报" in query or "周" in query else ("经营月报" if "月报" in query or "月" in query else "经营报告")
-        payload = {"start_date": start, "end_date": end, "country": country or None, "title": title}
+        payload = {
+            "start_date": start, "end_date": end,
+            "country": country or None, "title": title, "dataset_id": dataset_id,
+        }
         return {
             "route": "ok", "error_message": "", "intent": intent,
             "http_path": "/tools/compose-weekly-report",
@@ -486,6 +551,50 @@ def main(status_code: float, body: str, selected_country: str, intent: str) -> d
         "error_message": "",
         "tool_json": json.dumps(payload, ensure_ascii=False),
         "last_subject": subject,
+    }
+'''
+
+
+UPLOAD_RESULT_CODE = r'''
+import json
+
+
+def main(status_code: float, body: str) -> dict:
+    empty = {
+        "route": "error",
+        "error_message": "",
+        "dataset_id": "",
+        "dataset_label": "",
+        "dataset_start_date": "",
+        "dataset_end_date": "",
+        "dataset_rows": "",
+        "dataset_customers": "",
+        "dataset_countries": "",
+        "dataset_quality": "",
+    }
+    try:
+        payload = json.loads(body or "{}")
+    except Exception:
+        return {**empty, "error_message": "上传接口返回了无法解析的响应。"}
+    if int(status_code or 0) >= 400 or "detail" in payload:
+        return {
+            **empty,
+            "error_message": str(payload.get("detail") or f"上传失败（HTTP {int(status_code or 0)}）")[:500],
+        }
+    dataset_id = str(payload.get("dataset_id") or "")
+    if not dataset_id.startswith("ds_"):
+        return {**empty, "error_message": "上传响应缺少合法的 dataset_id。"}
+    return {
+        "route": "ok",
+        "error_message": "",
+        "dataset_id": dataset_id,
+        "dataset_label": str(payload.get("label") or dataset_id),
+        "dataset_start_date": str(payload.get("date_min") or ""),
+        "dataset_end_date": str(payload.get("date_max") or ""),
+        "dataset_rows": str(payload.get("row_count") or ""),
+        "dataset_customers": str(payload.get("customer_count") or ""),
+        "dataset_countries": str(payload.get("country_count") or ""),
+        "dataset_quality": f"{payload.get('quality_passed', 0)}/{payload.get('quality_total', 0)}",
     }
 '''
 
@@ -544,6 +653,14 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
     assigner = "session_assigner"
     answer_data = "answer_data"
     answer_error = "answer_route_error"
+    upload_http = "dataset_upload_http"
+    upload_result = "dataset_upload_result"
+    upload_branch = "dataset_upload_branch"
+    upload_assigner = "dataset_upload_assigner"
+    upload_answer_ok = "dataset_upload_answer_ok"
+    upload_answer_error = "dataset_upload_answer_error"
+    switch_assigner = "dataset_switch_builtin_assigner"
+    switch_answer = "dataset_switch_builtin_answer"
 
     nodes = [
         _node(start, "start", "开始 · 接收经营问题", 40, 360, {"variables": []}),
@@ -559,9 +676,14 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                     {"id": "2", "name": "经营数据查询与报告", "label": "CLASS 2"},
                     {"id": "3", "name": "超出数据范围", "label": "CLASS 3"},
                     {"id": "4", "name": "信息不足或闲聊", "label": "CLASS 4"},
+                    {"id": "5", "name": "上传新交易数据文件", "label": "CLASS 5"},
+                    {"id": "6", "name": "切回内置数据", "label": "CLASS 6"},
                 ],
                 "instruction": (
                     "只做路由分类，不回答业务问题。"
+                    "输入如果带有【本轮已上传新的交易数据文件】标记，必须选择“上传新交易数据文件”；"
+                    "没有该标记时绝不能选择上传分支。"
+                    "没有上传文件时，只有用户明确要求切回/恢复/重新使用内置原始数据才选择“切回内置数据”；普通业务问题不能选该类。"
                     "指标计算方法、字段含义、为什么排除取消单、RFM 分数原理属于“指标口径与定义”；"
                     "查询销售额、订单、客单价、排名、趋势、对比、RFM 客群、取消金额/取消率、经营报告属于“经营数据查询与报告”；"
                     "库存、利润、成本、供应商、投诉、退款原因、广告费用、预测销量属于“超出数据范围”；"
@@ -632,7 +754,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             270,
             {
                 "answer": (
-                    "当前数据只有 UCI Online Retail 历史交易账本，不包含库存、成本、利润、供应商、交期、"
+                    "当前会话的数据集只包含零售历史交易账本，不包含库存、成本、利润、供应商、交期、"
                     "投诉原因、广告费用或经过验证的未来销量，因此无法回答这个问题。"
                     "你可以改问历史净销售额、取消订单、RFM 客群或经营报告。"
                 ),
@@ -646,7 +768,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             1000,
             420,
             {
-                "answer": "我还不确定你要看的对象。请补充时间范围、国家或指标，例如“2011 年 10 月英国净销售额是多少？”",
+                "answer": "我还不确定你要看的对象。请补充时间范围、国家或指标，例如“2024 年 1 月英国净销售额是多少？”；如果要换一份数据，请直接上传新的交易数据文件。",
                 "variables": [],
             },
         ),
@@ -659,20 +781,25 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             {
                 "code": CONTEXT_CODE,
                 "code_language": "python3",
-                "outputs": {"extract_query": {"children": None, "type": "string"}},
+                "outputs": {
+                    "extract_query": {"children": None, "type": "string"},
+                    "has_upload": {"children": None, "type": "string"},
+                },
                 "variables": [
                     {"variable": "query", "value_selector": [start, "sys.query"], "value_type": "string"},
+                    {"variable": "uploaded_files", "value_selector": [start, "sys.files"], "value_type": "array[file]"},
                     *[
                         {"variable": name, "value_selector": ["conversation", name], "value_type": "string"}
                         for name in (
                             "current_intent", "current_start_date", "current_end_date",
                             "current_country", "current_group_by", "current_exclude",
-                            "current_top_k", "last_subject",
+                            "current_top_k", "last_subject", "active_dataset_id",
+                            "dataset_start_date", "dataset_end_date", "dataset_label",
                         )
                     ],
                 ],
             },
-            desc="读取 Dify 会话变量，生成给参数抽取器的上下文",
+            desc="检测 sys.files 上传文件，并读取当前会话绑定的数据集与查询槽位",
         ),
         _node(
             parameter_extract,
@@ -688,9 +815,10 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                     "sales_query 包括总额、趋势、国家/商品排行、订单数、客单价；"
                     "compare 是两周期比较；rfm 是客户分群；cancellations 是取消金额/取消率；"
                     "report 是经营报告；data_quality 是重复订单追问。"
-                    "日期统一 YYYY-MM-DD；只写月份按 2011 完整自然月；"
-                    "“上个月”按数据截止 2011-12-09 理解为 2011-11，“这个月”到 2011-12-09。"
-                    "compare 时“11 月比 10 月”填本期 2011-11 与上期 2011-10。"
+                    "日期统一 YYYY-MM-DD；只写月份未写年份时，使用输入中“当前会话数据集”的覆盖期结束年份，按该年完整自然月补全；"
+                    "“上个月/这个月”等相对时间按该数据集覆盖期解释。"
+                    "compare 时按输入中的数据集年份补全本期与上期完整日期。"
+                    "只能查询当前会话数据集覆盖期内的日期，不要擅自改问内置数据。"
                     "country 填英文国家名；全店/所有国家填 ALL；"
                     "若本轮说‘第一名/这个国家’则从历史 last_subject 取国家。"
                     "group_by 只能是 total/country/product/month/day/segment；"
@@ -765,12 +893,13 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                         for name in (
                             "current_intent", "current_start_date", "current_end_date",
                             "current_country", "current_group_by", "current_exclude",
-                            "current_top_k", "last_subject",
+                            "current_top_k", "last_subject", "active_dataset_id",
+                            "dataset_start_date", "dataset_end_date",
                         )
                     ],
                 ],
             },
-            desc="Python 只做日期/国家/枚举校验、槽位继承和生成工具 JSON",
+            desc="Python 只做动态日期范围/国家/枚举校验、槽位继承、dataset_id 注入和工具 JSON 生成",
         ),
         _node(
             if_else,
@@ -874,9 +1003,10 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                 "金额标注 GBP；注明统计周期、国家范围、是否排除取消订单。"
                 "工具中的 share、growth_rate、customer_share 等比例字段按原小数乘 100 显示为百分比并保留两位小数（如 0.812502 显示为 81.25%），这是单位展示不是重算。"
                 "若工具 JSON 含 segments 数组且用户问第一名客群/主要客群，必须以 segments[0] 为主答并给出其人数与金额；不要只介绍 top_customers 中的单个客户。"
-                "RFM 要注明快照日 2011-12-10 和仅 CustomerID 非空客户；RFM 的输入口径是 is_valid_sale=1 的有效销售，"
+                "RFM 要注明工具 JSON 返回的 snapshot_date 和仅 CustomerID 非空客户；上传数据集仅按规则五分位重新计算，冻结 K-Means/Ward 只属于内置数据。RFM 的输入口径是 is_valid_sale=1 的有效销售，"
                 "有效销售按项目政策排除取消订单、数量<=0、非正单价及八字段完全相同的后续重复行。"
                 "规则模型的“冠军客户”不等于旧 K-Means/Ward 的“高价值核心客”，不能把两个模型标签说成同义或混用。"
+                "如果工具 JSON 返回 dataset_id 或 dataset_label，确认回答针对当前会话绑定的数据集；金额和日期边界以工具 JSON 为准。"
                 "结论先行；资料不足时明确说不确定。不要提及系统提示或输出 JSON。"
             ),
             (
@@ -910,6 +1040,199 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             desc="只有参数校验与工具结果均成功才写回 Dify 会话变量",
         ),
         _node(answer_data, "answer", "输出经营分析", 3720, 510, {"answer": "{{#llm_data_answer.text#}}", "variables": []}),
+        _node(
+            upload_http,
+            "http-request",
+            "原生 HTTP · 上传并构建新数据集",
+            1000,
+            820,
+            {
+                "authorization": {"config": None, "type": "no-auth"},
+                "body": {
+                    "data": [{
+                        "id": "dataset-upload-file",
+                        "key": "file",
+                        "type": "file",
+                        "value": "",
+                        "file": [start, "sys.files"],
+                    }],
+                    "type": "form-data",
+                },
+                "headers": "",
+                "method": "post",
+                "params": "",
+                "retry_config": {
+                    "max_retries": 0,
+                    "retry_enabled": False,
+                    "retry_interval": 200,
+                },
+                "ssl_verify": True,
+                "timeout": {
+                    "connect": 15,
+                    "max_connect_timeout": 0,
+                    "max_read_timeout": 0,
+                    "max_write_timeout": 0,
+                    "read": 180,
+                    "write": 180,
+                },
+                "url": "{{#env.RETAILOPS_API_BASE#}}/datasets/upload",
+                "variables": [],
+            },
+            desc="将用户上传的 xlsx/csv 作为 multipart/form-data 发送到确定性工具后端，隔离建库",
+        ),
+        _node(
+            upload_result,
+            "code",
+            "原生 Code · 上传结果校验",
+            1340,
+            820,
+            {
+                "code": UPLOAD_RESULT_CODE,
+                "code_language": "python3",
+                "outputs": {
+                    **{
+                        name: {"children": None, "type": "string"}
+                        for name in (
+                            "route", "error_message", "dataset_id", "dataset_label",
+                            "dataset_start_date", "dataset_end_date", "dataset_rows",
+                            "dataset_customers", "dataset_countries", "dataset_quality",
+                        )
+                    }
+                },
+                "variables": [
+                    {"variable": "status_code", "value_selector": [upload_http, "status_code"], "value_type": "number"},
+                    {"variable": "body", "value_selector": [upload_http, "body"], "value_type": "string"},
+                ],
+            },
+            desc="解析上传接口返回的 dataset_id、真实数据覆盖期与质量检查",
+        ),
+        _node(
+            upload_branch,
+            "if-else",
+            "IF · 新数据集是否构建成功",
+            1680,
+            820,
+            {
+                "cases": [{
+                    "case_id": "true",
+                    "conditions": [{
+                        "comparison_operator": "is",
+                        "id": _id(),
+                        "value": "ok",
+                        "varType": "string",
+                        "variable_selector": [upload_result, "route"],
+                    }],
+                    "id": "true",
+                    "logical_operator": "and",
+                }],
+                "isInIteration": False,
+                "isInLoop": False,
+            },
+        ),
+        _node(
+            upload_assigner,
+            "assigner",
+            "原生 Assigner · 绑定新数据集并清空旧槽位",
+            2020,
+            780,
+            {
+                "items": [
+                    {"variable_selector": ["conversation", "active_dataset_id"], "operation": "over-write", "value": [upload_result, "dataset_id"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "dataset_start_date"], "operation": "over-write", "value": [upload_result, "dataset_start_date"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "dataset_end_date"], "operation": "over-write", "value": [upload_result, "dataset_end_date"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "dataset_label"], "operation": "over-write", "value": [upload_result, "dataset_label"], "input_type": "variable"},
+                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_exclude"], "operation": "over-write", "value": "true", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_top_k"], "operation": "over-write", "value": "5", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": "", "input_type": "constant"},
+                ],
+                "version": "2",
+            },
+            desc="仅上传成功后激活新 dataset_id；清空旧数据集的时间/国家/口径槽位，防止串库",
+        ),
+        _node(
+            upload_answer_ok,
+            "answer",
+            "输出 · 新数据集已激活",
+            2360,
+            760,
+            {
+                "answer": (
+                    "**已上传并切换到新数据集**\n\n"
+                    "- 数据集 ID：`{{#dataset_upload_result.dataset_id#}}`\n"
+                    "- 名称：{{#dataset_upload_result.dataset_label#}}\n"
+                    "- 交易行数：{{#dataset_upload_result.dataset_rows#}}\n"
+                    "- 数据覆盖期：{{#dataset_upload_result.dataset_start_date#}} 至 {{#dataset_upload_result.dataset_end_date#}}\n"
+                    "- 可识别客户：{{#dataset_upload_result.dataset_customers#}} 人\n"
+                    "- 国家/地区：{{#dataset_upload_result.dataset_countries#}} 个\n"
+                    "- 数据质量闸门：{{#dataset_upload_result.dataset_quality#}} 通过\n\n"
+                    "后续本会话的销售、对比、取消订单、RFM 和经营报告都会使用这份新文档。"
+                    "RFM 已按新数据重新计算规则五分位六客群；冻结的 K-Means/Ward 标签只属于内置原始数据。"
+                    "现在可以直接问：“这份数据里英国销售额最高的是哪个月？”"
+                ),
+                "variables": [],
+            },
+        ),
+        _node(
+            upload_answer_error,
+            "answer",
+            "输出 · 上传失败",
+            2020,
+            980,
+            {
+                "answer": (
+                    "**新交易数据上传失败**\n\n{{#dataset_upload_result.error_message#}}\n\n"
+                    "当前会话仍保持原来的数据集，没有切换，也没有修改已有查询上下文。"
+                ),
+                "variables": [],
+            },
+        ),
+        _node(
+            switch_assigner,
+            "assigner",
+            "原生 Assigner · 切回内置数据集",
+            1340,
+            1130,
+            {
+                "items": [
+                    {"variable_selector": ["conversation", "active_dataset_id"], "operation": "over-write", "value": "builtin_uci", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "dataset_start_date"], "operation": "over-write", "value": "2010-12-01", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "dataset_end_date"], "operation": "over-write", "value": "2011-12-09", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "dataset_label"], "operation": "over-write", "value": "内置 UCI Online Retail", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_intent"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_start_date"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_end_date"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_country"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_group_by"], "operation": "over-write", "value": "", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_exclude"], "operation": "over-write", "value": "true", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "current_top_k"], "operation": "over-write", "value": "5", "input_type": "constant"},
+                    {"variable_selector": ["conversation", "last_subject"], "operation": "over-write", "value": "", "input_type": "constant"},
+                ],
+                "version": "2",
+            },
+            desc="显式切回内置数据，恢复内置覆盖期并清空上传数据集的旧槽位",
+        ),
+        _node(
+            switch_answer,
+            "answer",
+            "输出 · 已切回内置数据",
+            1680,
+            1130,
+            {
+                "answer": (
+                    "**已切回内置原始数据集**\n\n"
+                    "- 数据集：内置 UCI Online Retail（`builtin_uci`）\n"
+                    "- 数据覆盖期：2010-12-01 至 2011-12-09\n"
+                    "- 可识别客户：4,338 人；国家/地区：38 个\n\n"
+                    "此前的上传槽位已清空。现在可以直接问：“2011 年 10 月英国净销售额是多少？”"
+                ),
+                "variables": [],
+            },
+        ),
     ]
 
     edges = [
@@ -919,6 +1242,8 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
         _edge(classify, parameter_extract, "question-classifier", "parameter-extractor", "2"),
         _edge(classify, answer_scope, "question-classifier", "answer", "3"),
         _edge(classify, answer_clarify, "question-classifier", "answer", "4"),
+        _edge(classify, upload_http, "question-classifier", "http-request", "5"),
+        _edge(classify, switch_assigner, "question-classifier", "assigner", "6"),
         _edge(knowledge, llm_definition, "knowledge-retrieval", "llm"),
         _edge(llm_definition, answer_definition, "llm", "answer"),
         _edge(parameter_extract, router, "parameter-extractor", "code"),
@@ -929,6 +1254,12 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
         _edge(result_parse, llm_answer, "code", "llm"),
         _edge(llm_answer, assigner, "llm", "assigner"),
         _edge(assigner, answer_data, "assigner", "answer"),
+        _edge(upload_http, upload_result, "http-request", "code"),
+        _edge(upload_result, upload_branch, "code", "if-else"),
+        _edge(upload_branch, upload_assigner, "if-else", "assigner", "true"),
+        _edge(upload_branch, upload_answer_error, "if-else", "answer", "false"),
+        _edge(upload_assigner, upload_answer_ok, "assigner", "answer"),
+        _edge(switch_assigner, switch_answer, "assigner", "answer"),
     ]
     conversation_variables = [
         _conversation_variable("current_intent", "最近成功查询的意图", ""),
@@ -939,10 +1270,14 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
         _conversation_variable("current_exclude", "最近成功查询是否排除取消单", "true"),
         _conversation_variable("current_top_k", "最近成功查询 Top K", "5"),
         _conversation_variable("last_subject", "国家排行首行主体，用于第一名/这个国家", ""),
+        _conversation_variable("active_dataset_id", "当前会话绑定的数据集 ID", "builtin_uci"),
+        _conversation_variable("dataset_start_date", "当前会话数据覆盖起始日", "2010-12-01"),
+        _conversation_variable("dataset_end_date", "当前会话数据覆盖截止日", "2011-12-09"),
+        _conversation_variable("dataset_label", "当前会话数据集的显示名称", "内置 UCI Online Retail"),
     ]
     return {
         "app": {
-            "description": "RetailOps Copilot 原生节点编排版：Dify Question Classifier + 原生知识检索 + Parameter Extractor + Python Code 校验/路由 + HTTP 工具 + LLM + 会话变量，仅调用确定性 /tools/* 工具。",
+            "description": "RetailOps Copilot 原生节点编排版：支持上传同结构 xlsx/csv 新交易数据，自动隔离建库并绑定当前会话；25 个 Dify 原生节点完成分类、知识检索、参数抽取、动态日期校验、上传/切回分支、HTTP 工具、结果自检、表达与会话变量写回。",
             "icon": "🧩",
             "icon_background": "#E5F1ED",
             "icon_type": "emoji",
@@ -965,11 +1300,11 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
             }],
             "features": {
                 "file_upload": {
-                    "allowed_file_extensions": [".JPG", ".JPEG", ".PNG", ".GIF", ".WEBP", ".TXT", ".MD", ".CSV"],
-                    "allowed_file_types": ["image", "document"],
+                    "allowed_file_extensions": [".XLSX", ".XLSM", ".CSV"],
+                    "allowed_file_types": ["document"],
                     "allowed_file_upload_methods": ["local_file"],
-                    "enabled": False,
-                    "number_limits": 3,
+                    "enabled": True,
+                    "number_limits": 1,
                 },
                 "opening_statement": "你好，我是 RetailOps Copilot - dddify完整版经营分析助理。我已使用 Dify 原生分类、知识检索、参数抽取、Python 校验、HTTP 工具和 LLM 节点完成编排。",
                 "retriever_resource": {"enabled": True},

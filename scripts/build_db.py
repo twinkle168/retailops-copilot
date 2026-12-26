@@ -169,7 +169,15 @@ def build_rfm(sales: pd.DataFrame) -> tuple[pd.DataFrame, str]:
 
 
 def write_database(
-    frame: pd.DataFrame, rfm: pd.DataFrame, source: Path, destination: Path, source_hash: str
+    frame: pd.DataFrame,
+    rfm: pd.DataFrame,
+    source: Path,
+    destination: Path,
+    source_hash: str,
+    *,
+    dataset_id: str = "builtin_uci",
+    dataset_label: str = "内置 UCI Online Retail",
+    dataset_kind: str = "builtin",
 ) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp = destination.with_suffix(".building.db")
@@ -327,6 +335,10 @@ def write_database(
             ),
         ]
         meta = {
+            "dataset_id": dataset_id,
+            "dataset_kind": dataset_kind,
+            "dataset_label": dataset_label,
+            "supports_frozen_clustering": "true" if dataset_kind == "builtin" else "false",
             "source_name": source.name,
             "source_sha256": source_hash,
             "imported_at": datetime.now(timezone.utc).isoformat(),
@@ -372,6 +384,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="构建 RetailOps 只读分析库")
     parser.add_argument("--source", required=True, help="UCI Online Retail .xlsx 或 .csv 路径")
     parser.add_argument("--output", default=str(database_path()), help="输出 retail.db 路径")
+    parser.add_argument("--dataset-id", default="builtin_uci", help="数据集 ID")
+    parser.add_argument("--label", default="内置 UCI Online Retail", help="数据集显示名称")
     args = parser.parse_args()
     source = Path(args.source).expanduser().resolve()
     destination = Path(args.output).expanduser().resolve()
@@ -386,7 +400,16 @@ def main() -> None:
     rfm, reference = build_rfm(frame)
     print(f"      参考日 {reference}，客户 {len(rfm):,} 人")
     print("[4/4] 写入 SQLite 并建立索引")
-    write_database(frame, rfm, source, destination, sha256_file(source))
+    write_database(
+        frame,
+        rfm,
+        source,
+        destination,
+        sha256_file(source),
+        dataset_id=args.dataset_id,
+        dataset_label=args.label,
+        dataset_kind="builtin" if args.dataset_id == "builtin_uci" else "uploaded",
+    )
     print(
         f"完成：{destination}（{destination.stat().st_size / 1024 / 1024:.1f} MB），"
         f"耗时 {time.time() - started:.1f}s"

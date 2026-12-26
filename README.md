@@ -2,27 +2,27 @@
 
 > 用 Dify 原生节点完成理解、检索、校验、工具调用与表达；Python / SQL 只负责确定性算数。
 
-RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库主线只有一条：**Dify 1.17.0 的 17 节点原生 Chatflow**。问题分类、知识检索、参数抽取、Code 校验、条件分支、HTTP 工具、结果自检、回答表达和会话变量写回都在 Dify 中完成。
+RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库主线只有一条：**Dify 1.17.0 的 25 节点原生 Chatflow**。问题分类、知识检索、参数抽取、Code 校验、条件分支、新交易文件上传、HTTP 工具、结果自检、回答表达和会话变量写回都在 Dify 中完成。
 
 同一套只读分析工具还分别接入了 **Dify 插件**、**OpenAPI 自定义工具** 与 **MCP Server**，用于验证工具层的可复用性与协议落地。仓库不包含另建的前端聊天页面，交互入口是 Dify 自己的 Web App。
 
-![Dify 原生完整版聊天页](docs/screenshots/dify-native-chat.png)
+![在 Dify 中上传新交易文件并切换数据集](docs/screenshots/dify-upload-dataset.png)
 
 ## 真实落地结果
 
 | 项目 | 当前状态 |
 |---|---|
 | Dify 应用 | `RetailOps Copilot - dddify完整版`，App ID `aaa33416-b458-48af-a994-4bf358d392d8` |
-| 发布版本 | `dddify完整版`，`version_number=10` |
+| 发布版本 | `支持上传新数据集`，`version_number=12` |
 | Web App | `http://127.0.0.1/chat/LhPxuslRYEgFPnxG` |
-| 原生编排 | **17 个真实 Dify 节点**；不是 HTTP 聊天代理套壳 |
+| 原生编排 | **25 个真实 Dify 节点**；支持上传新交易文档并绑定当前会话；不是 HTTP 聊天代理套壳 |
 | 原生知识库 | 5 份口径手册、**47 chunks**、`bge-m3` high-quality 索引、hybrid Top K=4 |
 | 数据后端 | Docker 容器 `retailops-copilot` healthy；SQLite 只读；**541,909 行**、38 个国家/地区、4,338 位可识别客户 |
 | 确定性工具 | 6 个 `POST /tools/*`；参数化 SQL；无任意 SQL 工具 |
 | 自研插件 | `twinkle168/retailops 0.0.3` 已打包、签名、验签、安装；ToolManager 实际调用 **6/6** 工具成功 |
 | OpenAPI | `RetailOps OpenAPI` 自定义 Provider 解析 6 个稳定 `operationId`，并真实调用 `query_sales_trend` |
 | MCP | 官方 Inspector **2.20.0** 通过 `stdio` 验证 initialize / tools/list / tools/call；strict **0 errors / 0 warnings across 6 tools** |
-| 自动化测试 | **23 passed**：分析工具、API、OpenAPI 工具规范、MCP 协议与 schema |
+| 自动化测试 | **26 passed**：分析工具、多数据集隔离上传、API、OpenAPI 工具规范、MCP 协议与 schema |
 
 所有结果来自本机真实运行；没有公网部署，也没有把本地自签插件写成 Marketplace 已上架。
 
@@ -32,7 +32,7 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
                               ┌─────────────────────────────────────┐
                               │            Dify 1.17.0              │
                               │                                     │
-  用户中文提问 ─────────────► │  17 节点原生 Chatflow               │
+  用户上传新交易文件 ────────► │  25 节点原生 Chatflow               │
                               │  ├─ Code：组装本轮问题 + 历史槽位   │
                               │  ├─ Question Classifier 四分类      │
                               │  ├─ 原生 Knowledge Retrieval         │
@@ -41,7 +41,8 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
                               │  ├─ IF → 原生 HTTP Request           │
                               │  ├─ Code：工具结果自检               │
                               │  ├─ LLM：只读工具 JSON 表达          │
-                              │  └─ Assigner：成功才写回会话变量     │
+                              │  ├─ Assigner：成功才写回会话变量     │
+                              │  └─ 上传分支：隔离建库 + 会话绑定    │
                               └────────────────┬────────────────────┘
                                                │ POST /tools/*
                     ┌──────────────────────────┼──────────────────────────┐
@@ -68,7 +69,7 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
 - **工具后端**：日期/枚举校验后的确定性计算，所有金额、订单数、客户数、取消额和 RFM 指标均由参数化 SQL 得出。
 - **插件 / OpenAPI / MCP**：只是同一套工具的不同协议入口，不是三套重复业务实现。
 
-## Dify 原生 17 节点
+## Dify 原生 25 节点
 
 ```text
 开始
@@ -77,6 +78,10 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
       ├─ 指标口径 → 原生 Knowledge Retrieval → 口径 LLM → Answer
       ├─ 超范围 → 数据边界拒答 Answer
       ├─ 信息不足或闲聊 → 澄清 Answer
+      ├─ 上传新交易数据文件 → 原生 HTTP multipart → Code 校验上传结果
+      │                         → IF → Assigner 绑定 dataset_id/覆盖期并清空旧槽位
+      │                         → 成功 Answer / 失败 Answer
+      ├─ 切回内置数据 → Assigner 恢复 builtin_uci 与内置覆盖期 → Answer
       └─ 数据查询 → 原生 Parameter Extractor
                       → Code：日期/国家/枚举校验 + 槽位继承 + 白名单路由
                       → IF route == ok
@@ -95,6 +100,12 @@ RetailOps Copilot 是一个面向零售经营分析的垂直 AI 应用。仓库�
 - **指代解析**：如“第一名的客户主要是哪类？”将上次国家排行首行主体 `United Kingdom` 解析为 RFM 查询对象。
 - **失败保护**：参数校验、HTTP 工具或结果自检失败时不执行成功路径，也不覆盖已有会话变量。
 - **只读事实**：工具返回结构化 JSON，LLM 只表达，不计算金额。
+- **上传隔离**：`sys.files` 由 Dify 原生 HTTP 节点以 multipart 发送到 `/datasets/upload`；相同文件按 SHA256 幂等去重。
+- **动态覆盖期**：上传成功后 `active_dataset_id / dataset_start_date / dataset_end_date / dataset_label` 写入会话变量；后续所有工具请求携带 `dataset_id`，日期边界不再写死。
+- **不会串库**：上传新数据或切回内置数据时清空旧时间、国家与查询槽位；上传失败不改变当前绑定。
+- **RFM 边界**：上传数据只按新客户重新计算规则五分位六客群；冻结 K-Means/Ward 只保留给内置原始数据。
+
+上传格式与原数据相同：`InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country`，支持 `.xlsx / .xlsm / .csv`，默认最大 100 MB。实跑样例 `new_sales_2024.xlsx` 被构建为 `ds_3d24cbc0d340ac26`：64 行、2024-01-05 至 2024-03-25、20 位客户、3 个国家、质量闸门 7/7。随后同会话查询 2024 年 3 月英国净销售额返回 `1027.0 GBP`；再问“第一名的客户主要是哪类？”会基于新数据计算规则 RFM；显式说“切回内置数据”后再次查询 2011-10 英国净销售额仍返回 `935,404.14`。
 
 详细节点说明见 [dify/RetailOps_Native_Orchestration.md](dify/RetailOps_Native_Orchestration.md)，实跑矩阵见 [reports/dify_native_orchestration_report.md](reports/dify_native_orchestration_report.md)。
 
@@ -172,7 +183,7 @@ curl.exe http://127.0.0.1:8001/api/health
 curl.exe http://127.0.0.1:8001/openapi-tools.json
 ```
 
-健康检查应返回 `status=ok`、`row_count=541909`、`tools=6`。根路径 `GET /` 现在只返回 API 入口信息，Swagger 位于 `http://127.0.0.1:8001/docs`。
+健康检查应返回 `status=ok`、`row_count=541909`、`tools=6`、`upload_enabled=true`。根路径 `GET /` 只返回 API 入口信息，Swagger 位于 `http://127.0.0.1:8001/docs`。多数据集接口为 `POST /datasets/upload`、`GET /datasets`、`GET /datasets/{dataset_id}`。
 
 ### 2. 导入 Dify 原生应用
 
@@ -209,7 +220,7 @@ knowledge_base/       # 5 份口径与边界手册
 eval/gold.json        # 独立标准答案，用于验证分析工具
 reports/              # Dify 原生、插件 / OpenAPI、MCP Inspector 实跑证据
 docs/                 # 截图、简历表述与面试讲解提纲
-tests/                # 23 项 pytest
+tests/                # 26 项 pytest
 scripts/build_db.py   # 从 UCI Online Retail xlsx 构建只读 SQLite
 ```
 
@@ -219,10 +230,11 @@ scripts/build_db.py   # 从 UCI Online Retail xlsx 构建只读 SQLite
 python -m pytest
 ```
 
-当前 **23 项测试全部通过**：
+当前 **26 项测试全部通过**：
 
 - 数据库完整性、质量闸门与独立标准答案对照；
 - 销售、对比、取消、RFM、图表与报告确定性计算；
+- 上传新 `.xlsx/.csv` 自动建库、隔离查询、SHA256 幂等、非法 schema 拒绝与上传数据 RFM 边界；
 - FastAPI `/tools/*` 真值返回与非法参数校验；
 - 专用 OpenAPI 仅暴露 6 个工具与稳定 `operationId`；
 - MCP `initialize / tools/list / tools/call`、错误处理与 nullable schema 可移植性。

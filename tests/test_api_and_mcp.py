@@ -38,6 +38,9 @@ def test_root_exposes_only_the_tool_backend_entrypoints():
     assert set(app.openapi()["paths"]) == {
         "/api/capabilities",
         "/api/health",
+        "/datasets",
+        "/datasets/upload",
+        "/datasets/{dataset_id}",
         "/tools/analyze-cancellations",
         "/tools/compare-periods",
         "/tools/compose-weekly-report",

@@ -29,6 +29,116 @@
         }
       }
     },
+    "/datasets/upload": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "上传并构建新的隔离交易数据集",
+        "operationId": "upload_dataset_datasets_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_dataset_datasets_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Upload Dataset Datasets Upload Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "列出内置与已上传的数据集",
+        "operationId": "datasets_index_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Datasets Index Datasets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/{dataset_id}": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "查看指定数据集覆盖期与质量检查",
+        "operationId": "dataset_detail_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Dataset Detail Datasets  Dataset Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/capabilities": {
       "get": {
         "tags": [
@@ -319,8 +429,47 @@
   },
   "components": {
     "schemas": {
+      "Body_upload_dataset_datasets_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "与原数据同结构的 .xlsx / .xlsm / .csv 交易文件"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "可选的数据集显示名称"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_dataset_datasets_upload_post"
+      },
       "CancellationRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "start_date": {
             "type": "string",
             "title": "Start Date"
@@ -362,6 +511,18 @@
       },
       "ChartRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "start_date": {
             "type": "string",
             "title": "Start Date"
@@ -413,6 +574,18 @@
       },
       "CompareRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "current_start": {
             "type": "string",
             "title": "Current Start"
@@ -482,6 +655,18 @@
       },
       "ReportRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "start_date": {
             "type": "string",
             "title": "Start Date"
@@ -522,6 +707,18 @@
       },
       "RfmRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "segment": {
             "anyOf": [
               {
@@ -563,6 +760,18 @@
       },
       "SalesTrendRequest": {
         "properties": {
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id",
+            "description": "省略或 builtin_uci 使用内置数据；上传数据使用 /datasets/upload 返回的 ds_xxx"
+          },
           "start_date": {
             "type": "string",
             "title": "Start Date",

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..db import read_connection, rows_as_dict
+from .common import AnalyticsError
 
 
 SEGMENT_DEFINITIONS = {
@@ -93,6 +94,17 @@ def run_rfm(
     model_key = MODEL_ALIASES.get((model or "rules").strip().lower())
     if model_key is None:
         raise ValueError("model 只允许 rules、kmeans 或 ward")
+    if model_key != "rules":
+        with read_connection() as conn:
+            row = conn.execute(
+                "SELECT value FROM dataset_meta WHERE key = 'dataset_kind'"
+            ).fetchone()
+        dataset_kind = row[0] if row else "builtin"
+        if dataset_kind != "builtin":
+            raise AnalyticsError(
+                "上传的新数据集只自动计算规则五分位六客群；"
+                "冻结的 K-Means/Ward 标签只属于内置原始数据，不能套用到新文档客户"
+            )
     model_config = MODEL_CONFIG[model_key]
     label_column = model_config["column"]
     where: list[str] = []
