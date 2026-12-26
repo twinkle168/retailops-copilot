@@ -8,16 +8,7 @@ services:
       RETAILOPS_DB: /app/data/retail.db
       RETAILOPS_SOURCE: /app/seed_raw/Online Retail.xlsx
       RETAILOPS_DEFAULT_YEAR: "2011"
-      RETAILOPS_LLM_API_KEY: "${RETAILOPS_LLM_API_KEY:-}"
-      RETAILOPS_LLM_BASE_URL: "${RETAILOPS_LLM_BASE_URL:-https://api.openai.com/v1}"
-      RETAILOPS_LLM_MODEL: "${RETAILOPS_LLM_MODEL:-gpt-4o-mini}"
-      RETAILOPS_PLANNER_MODE: "${RETAILOPS_PLANNER_MODE:-llm_first}"
-      RETAILOPS_PLANNER_MODEL: "${RETAILOPS_PLANNER_MODEL:-deepseek-v4-flash}"
-      RETAILOPS_LLM_REFINE: "${RETAILOPS_LLM_REFINE:-1}"
-      RETAILOPS_RUN_LLM_EVAL: "${RETAILOPS_RUN_LLM_EVAL:-0}"
-      RETAILOPS_RETRIEVAL_MODE: "${RETAILOPS_RETRIEVAL_MODE:-hybrid}"
-      RETAILOPS_OLLAMA_URL: "${RETAILOPS_OLLAMA_URL:-http://host.docker.internal:11434}"
-      RETAILOPS_EMBED_MODEL: "${RETAILOPS_EMBED_MODEL:-bge-m3}"
+      RETAILOPS_OPENAPI_SERVER_URL: "${RETAILOPS_OPENAPI_SERVER_URL:-http://host.docker.internal:8001}"
     volumes:
       - retailops_data:/app/data
       - ./data/raw:/app/seed_raw:ro

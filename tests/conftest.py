@@ -12,13 +12,6 @@ if str(ROOT) not in sys.path:
 
 
 @pytest.fixture(scope="session")
-def agent():
-    from retailops.agent import RetailOpsAgent
-
-    return RetailOpsAgent()
-
-
-@pytest.fixture(scope="session")
 def gold():
     path = ROOT / "eval" / "gold.json"
     return json.loads(path.read_text(encoding="utf-8"))

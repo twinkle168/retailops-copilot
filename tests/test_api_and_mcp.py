@@ -6,22 +6,45 @@ from fastapi.testclient import TestClient
 
 from mcp_server.server import handle_message
 from retailops.api import app
-from retailops.evaluation import load_questions
 from retailops.tools import TOOL_DEFINITIONS
 
 
 client = TestClient(app)
 
 
-def test_api_health_and_overview():
-    health = client.get("/api/health")
-    assert health.status_code == 200
-    assert health.json()["status"] == "ok"
-    assert health.json()["database"]["meta"]["row_count"] == "541909"
-    overview = client.get("/api/overview")
-    assert overview.status_code == 200
-    assert overview.json()["kpis"]["orders"] == 19960
-    assert len(overview.json()["trend"]["rows"]) == 13
+def test_health_reports_real_database_status():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["database"]["meta"]["row_count"] == "541909"
+    assert body["service"] == {
+        "name": "retailops-tool-backend",
+        "tools": 6,
+        "read_only_sql": True,
+    }
+
+
+def test_root_exposes_only_the_tool_backend_entrypoints():
+    root = client.get("/")
+    assert root.status_code == 200
+    assert root.json() == {
+        "service": "RetailOps Copilot deterministic tool backend",
+        "status": "ok",
+        "health": "/api/health",
+        "docs": "/docs",
+        "openapi_tools": "/openapi-tools.json",
+    }
+    assert set(app.openapi()["paths"]) == {
+        "/api/capabilities",
+        "/api/health",
+        "/tools/analyze-cancellations",
+        "/tools/compare-periods",
+        "/tools/compose-weekly-report",
+        "/tools/generate-chart",
+        "/tools/query-sales-trend",
+        "/tools/run-rfm",
+    }
 
 
 def test_openapi_tools_document_has_servers_and_exactly_six_tool_ids():
@@ -52,12 +75,14 @@ def test_openapi_tools_document_has_servers_and_exactly_six_tool_ids():
     }
 
 
-def test_api_tool_returns_real_value_and_validates_bad_input():
+def test_tool_route_returns_real_value_and_validates_bad_input():
     response = client.post(
         "/tools/query-sales-trend",
         json={
-            "start_date": "2011-10-01", "end_date": "2011-10-31",
-            "group_by": "country", "top_k": 5,
+            "start_date": "2011-10-01",
+            "end_date": "2011-10-31",
+            "group_by": "country",
+            "top_k": 5,
         },
     )
     assert response.status_code == 200
@@ -66,35 +91,27 @@ def test_api_tool_returns_real_value_and_validates_bad_input():
     bad = client.post(
         "/tools/query-sales-trend",
         json={
-            "start_date": "2011-10-31", "end_date": "2011-10-01",
-            "group_by": "country", "top_k": 5,
+            "start_date": "2011-10-31",
+            "end_date": "2011-10-01",
+            "group_by": "country",
+            "top_k": 5,
         },
     )
     assert bad.status_code == 422
     assert "不能晚于" in bad.json()["detail"]
 
 
-def test_api_chat_and_reset():
-    payload = {"message": "2011 年 10 月英国净销售额是多少？", "session_id": "api-test"}
-    response = client.post("/api/chat", json=payload)
-    assert response.status_code == 200
-    body = response.json()
-    assert body["result"]["value"] == 935404.14
-    assert body["trace"][0]["name"] == "query_sales_trend"
-    reset = client.post("/api/chat/reset", json={"session_id": "api-test"})
-    assert reset.json()["ok"] is True
-    assert client.get("/api/sessions/api-test").json()["turn_count"] == 0
-
-
-def test_api_chat_plain_returns_answer_string_for_http_nodes():
-    response = client.post(
-        "/api/chat/plain",
-        json={"message": "净销售额怎么算？", "session_id": "api-plain-test"},
-    )
-    assert response.status_code == 200
-    assert response.headers["content-type"].startswith("text/plain")
-    assert "净销售额" in response.text
-    assert "Quantity × UnitPrice" in response.text
+def test_capabilities_match_the_six_mcp_tools():
+    payload = client.get("/api/capabilities").json()
+    assert payload["count"] == 6
+    assert [tool["name"] for tool in payload["tools"]] == [
+        "query_sales_trend",
+        "compare_periods",
+        "run_rfm_segmentation",
+        "analyze_cancellations",
+        "generate_chart",
+        "compose_weekly_report",
+    ]
 
 
 def test_mcp_handshake_list_and_call_share_the_same_tools():
@@ -105,18 +122,19 @@ def test_mcp_handshake_list_and_call_share_the_same_tools():
     assert handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
     listing = handle_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     names = [tool["name"] for tool in listing["result"]["tools"]]
-    assert names == [
-        "query_sales_trend", "compare_periods", "run_rfm_segmentation",
-        "analyze_cancellations", "generate_chart", "compose_weekly_report",
-    ]
+    assert names == [tool["name"] for tool in TOOL_DEFINITIONS]
     called = handle_message(
         {
-            "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
             "params": {
                 "name": "query_sales_trend",
                 "arguments": {
-                    "start_date": "2011-10-01", "end_date": "2011-10-31",
-                    "group_by": "country", "top_k": 3,
+                    "start_date": "2011-10-01",
+                    "end_date": "2011-10-31",
+                    "group_by": "country",
+                    "top_k": 3,
                 },
             },
         }
@@ -138,22 +156,3 @@ def test_mcp_tool_schemas_use_portable_anyof_for_nullable_fields():
                 assert schema["anyOf"] == [{"type": "string"}, {"type": "null"}]
         if tool["name"] == "run_rfm_segmentation":
             assert tool["inputSchema"]["properties"]["segment"]["anyOf"][1] == {"type": "null"}
-
-
-def test_eval_set_has_50_unique_cases_and_all_gold_available(gold):
-    cases = load_questions()
-    assert len(cases) == 50
-    assert len({case["id"] for case in cases}) == 50
-    assert len(gold) == 50
-    assert all(case["category"] for case in cases)
-    assert sum(case["follow_up"] for case in cases) == 7
-    assert sum(case["expected_intent"] == "out_of_scope" for case in cases) == 6
-
-
-def test_report_results_are_internally_complete():
-    result = json.loads(open("reports/evaluation_results.json", encoding="utf-8").read())
-    assert result["question_count"] == 50
-    assert next(v for v in result["variants"] if v["id"] == "full_local")["metrics"]["answer_accuracy"] == 1.0
-    assert len(result["cases"]) == 50
-    assert all(case["passed"] for case in result["cases"])
-

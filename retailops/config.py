@@ -5,10 +5,6 @@ from pathlib import Path
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-KNOWLEDGE_DIR = ROOT_DIR / "knowledge_base"
-EVAL_DIR = ROOT_DIR / "eval"
-REPORTS_DIR = ROOT_DIR / "reports"
-WEB_DIR = ROOT_DIR / "web"
 
 
 def database_path() -> Path:

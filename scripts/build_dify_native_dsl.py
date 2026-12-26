@@ -337,7 +337,7 @@ def main(
         }
 
     if intent == "data_quality":
-        return fail("RetailOps Copilot - dddify完整版目前支持口径、销售、对比、取消、RFM 与报告；重复行审计请使用原版 RetailOps Copilot。")
+        return fail("RetailOps Copilot - dddify完整版目前支持口径、销售、对比、取消、RFM 与报告；重复行审计不在当前支持范围内。")
 
     if not (start and end):
         return fail("还需要明确的统计周期，例如“2011 年 10 月”或“2011-10-01 至 2011-10-31”。")
@@ -840,7 +840,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
                 "url": "{{#env.RETAILOPS_API_BASE#}}{{#route_code.http_path#}}",
                 "variables": [],
             },
-            desc="URL 路径和 JSON 均由 Code 白名单节点生成，不调用 /api/chat",
+            desc="URL 路径和 JSON 均由 Code 白名单节点生成，仅调用确定性 /tools/* 接口",
         ),
         _node(
             result_parse,
@@ -942,7 +942,7 @@ def build_dsl(dataset_id: str) -> dict[str, Any]:
     ]
     return {
         "app": {
-            "description": "RetailOps Copilot 原生节点编排版：Dify Question Classifier + 原生知识检索 + Parameter Extractor + Python Code 校验/路由 + HTTP 工具 + LLM + 会话变量。此应用不调用 /api/chat/plain。",
+            "description": "RetailOps Copilot 原生节点编排版：Dify Question Classifier + 原生知识检索 + Parameter Extractor + Python Code 校验/路由 + HTTP 工具 + LLM + 会话变量，仅调用确定性 /tools/* 工具。",
             "icon": "🧩",
             "icon_background": "#E5F1ED",
             "icon_type": "emoji",

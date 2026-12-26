@@ -11,11 +11,9 @@
 - DSL：`dify/RetailOps_Native_Orchestration_v1.yml`（可导入模板）、`dify/RetailOps_Native_Orchestration_dify_1.17_export.yml`（从运行实例导出）
 - 截图：`docs/screenshots/dify-native-workflow.png`、`docs/screenshots/dify-native-chat.png`
 
-## 1. 这版与原 v1 的区别
+## 1. 这版如何落地
 
-原 `RetailOps Copilot` v1 只有 3 个节点：`start → http-request(/api/chat/plain) → answer`，整个分类、RAG、规划和工具调用都发生在 FastAPI 内部。
-
-原生版有 **17 个真实 Dify 节点**，在 Dify 内完成问题分类、口径检索、参数抽取、校验、工具选择、结果自检、表达和会话变量写回。它不调用 `/api/chat/plain` 或 FastAPI Agent，只调用 `/tools/*` 中的确定性只读工具。
+应用有 **17 个真实 Dify 节点**，在 Dify 内完成问题分类、口径检索、参数抽取、校验、工具选择、结果自检、表达和会话变量写回。它不是聊天代理套壳，没有调用任何聊天代理接口，只调用 `/tools/*` 中的确定性只读工具。
 
 ## 2. 实际节点图
 
@@ -126,6 +124,6 @@
 ## 7. 当前边界
 
 - 原生版已支持：指标定义、销售总额/排行/趋势/图表、周期对比、RFM、取消订单、经营报告、边界拒答、短追问的月份/国家/取消口径继承、越界日期报错。
-- “重复行审计”数据质量专用意图目前不在原生 Parameter Extractor 路由内，会明确提示改用原版，不伪造结果。
-- 原生数据分支的数字来自只读工具 JSON，LLM 被约束不得重算；它还没有复刻原 FastAPI Agent 的 Python `numeric_guard` 自动重试/回退。需要完全一致的强数字护栏时仍建议用原版 `/api/chat`，原生版用于展示节点级编排能力。
+- “重复行审计”数据质量专用意图目前不在原生 Parameter Extractor 路由内，会明确提示不在当前支持范围，不伪造结果。
+- 原生数据分支的数字来自只读工具 JSON，LLM 被约束不得重算；Dify 侧没有额外实现独立 Python 改写重试/回退器，不把未实现能力写成已有。
 - 本报告只代表当前 Dify 1.17、模型 `deepseek-v4-flash`、当前 5 份口径文档与上述实跑问题。

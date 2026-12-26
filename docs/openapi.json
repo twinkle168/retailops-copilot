@@ -1,1 +1,667 @@
-{"openapi":"3.1.0","info":{"title":"RetailOps Copilot API","description":"面向电商运营的零售经营分析 Agent。FastAPI 与 MCP Server 共用 analytics 函数；数据库连接强制只读，所有金额由 SQL 计算，LLM 只作为可选表达层。","version":"1.0.0"},"paths":{"/api/health":{"get":{"tags":["system"],"summary":"数据库与工具健康检查","operationId":"health_api_health_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Health Api Health Get"}}}}}}},"/api/overview":{"get":{"tags":["system"],"summary":"经营总览与首页图表数据","operationId":"overview_api_overview_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Overview Api Overview Get"}}}}}}},"/api/chat":{"post":{"tags":["agent"],"summary":"中文经营分析对话（支持多轮上下文）","operationId":"chat_api_chat_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/api/chat/reset":{"post":{"tags":["agent"],"summary":"清空指定会话的上下文","operationId":"reset_chat_api_chat_reset_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ResetRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Reset Chat Api Chat Reset Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/api/sessions/{session_id}":{"get":{"tags":["agent"],"summary":"查看当前多轮上下文","operationId":"get_session_api_sessions__session_id__get","parameters":[{"name":"session_id","in":"path","required":true,"schema":{"type":"string","title":"Session Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"type":"object","additionalProperties":true,"title":"Response Get Session Api Sessions  Session Id  Get"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/api/knowledge":{"get":{"tags":["rag"],"summary":"查看进入 RAG 的知识文档","operationId":"list_knowledge_api_knowledge_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response List Knowledge Api Knowledge Get"}}}}}}},"/api/knowledge/search":{"get":{"tags":["rag"],"summary":"BM25 检索调试","operationId":"search_knowledge_api_knowledge_search_get","parameters":[{"name":"q","in":"query","required":true,"schema":{"type":"string","title":"Q"}},{"name":"top_k","in":"query","required":false,"schema":{"type":"integer","default":3,"title":"Top K"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"type":"object","additionalProperties":true,"title":"Response Search Knowledge Api Knowledge Search Get"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/api/evaluation":{"get":{"tags":["evaluation"],"summary":"读取最近一次真实评测结果","operationId":"evaluation_api_evaluation_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Evaluation Api Evaluation Get"}}}}}}},"/api/capabilities":{"get":{"tags":["system"],"summary":"工具清单（与 MCP tools/list 一致）","operationId":"capabilities_api_capabilities_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Capabilities Api Capabilities Get"}}}}}}},"/tools/query-sales-trend":{"post":{"tags":["tools"],"summary":"query_sales_trend","operationId":"api_sales_trend_tools_query_sales_trend_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SalesTrendRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Sales Trend Tools Query Sales Trend Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/tools/compare-periods":{"post":{"tags":["tools"],"summary":"compare_periods","operationId":"api_compare_tools_compare_periods_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CompareRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Compare Tools Compare Periods Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/tools/run-rfm":{"post":{"tags":["tools"],"summary":"run_rfm_segmentation","operationId":"api_rfm_tools_run_rfm_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RfmRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Rfm Tools Run Rfm Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/tools/analyze-cancellations":{"post":{"tags":["tools"],"summary":"analyze_cancellations","operationId":"api_cancellations_tools_analyze_cancellations_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CancellationRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Cancellations Tools Analyze Cancellations Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/tools/generate-chart":{"post":{"tags":["tools"],"summary":"generate_chart","operationId":"api_chart_tools_generate_chart_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChartRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Chart Tools Generate Chart Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/tools/compose-weekly-report":{"post":{"tags":["tools"],"summary":"compose_weekly_report","operationId":"api_report_tools_compose_weekly_report_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReportRequest"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Api Report Tools Compose Weekly Report Post"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}}},"components":{"schemas":{"CancellationRequest":{"properties":{"start_date":{"type":"string","title":"Start Date"},"end_date":{"type":"string","title":"End Date"},"group_by":{"type":"string","title":"Group By","default":"country"},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"top_k":{"type":"integer","maximum":50.0,"minimum":1.0,"title":"Top K","default":5}},"type":"object","required":["start_date","end_date"],"title":"CancellationRequest"},"ChartRequest":{"properties":{"start_date":{"type":"string","title":"Start Date"},"end_date":{"type":"string","title":"End Date"},"chart_type":{"type":"string","title":"Chart Type","default":"line"},"group_by":{"type":"string","title":"Group By","default":"month"},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"exclude_cancellations":{"type":"boolean","title":"Exclude Cancellations","default":true},"top_k":{"type":"integer","maximum":100.0,"minimum":1.0,"title":"Top K","default":10}},"type":"object","required":["start_date","end_date"],"title":"ChartRequest"},"ChatRequest":{"properties":{"message":{"type":"string","maxLength":1000,"minLength":1,"title":"Message","examples":["2011 年 10 月英国净销售额是多少？"]},"session_id":{"type":"string","maxLength":80,"minLength":1,"title":"Session Id","default":"demo"}},"type":"object","required":["message"],"title":"ChatRequest"},"CompareRequest":{"properties":{"current_start":{"type":"string","title":"Current Start"},"current_end":{"type":"string","title":"Current End"},"previous_start":{"type":"string","title":"Previous Start"},"previous_end":{"type":"string","title":"Previous End"},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"exclude_cancellations":{"type":"boolean","title":"Exclude Cancellations","default":true},"by":{"type":"string","title":"By","default":"country"},"top_k":{"type":"integer","maximum":50.0,"minimum":1.0,"title":"Top K","default":5}},"type":"object","required":["current_start","current_end","previous_start","previous_end"],"title":"CompareRequest"},"HTTPValidationError":{"properties":{"detail":{"items":{"$ref":"#/components/schemas/ValidationError"},"type":"array","title":"Detail"}},"type":"object","title":"HTTPValidationError"},"ReportRequest":{"properties":{"start_date":{"type":"string","title":"Start Date"},"end_date":{"type":"string","title":"End Date"},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"title":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Title"}},"type":"object","required":["start_date","end_date"],"title":"ReportRequest"},"ResetRequest":{"properties":{"session_id":{"type":"string","maxLength":80,"minLength":1,"title":"Session Id"}},"type":"object","required":["session_id"],"title":"ResetRequest"},"RfmRequest":{"properties":{"segment":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Segment"},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"top_k":{"type":"integer","maximum":100.0,"minimum":1.0,"title":"Top K","default":10}},"type":"object","title":"RfmRequest"},"SalesTrendRequest":{"properties":{"start_date":{"type":"string","title":"Start Date","examples":["2011-10-01"]},"end_date":{"type":"string","title":"End Date","examples":["2011-10-31"]},"group_by":{"type":"string","title":"Group By","default":"country","examples":["country"]},"country":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Country"},"exclude_cancellations":{"type":"boolean","title":"Exclude Cancellations","default":true},"top_k":{"type":"integer","maximum":100.0,"minimum":1.0,"title":"Top K","default":5}},"type":"object","required":["start_date","end_date"],"title":"SalesTrendRequest"},"ValidationError":{"properties":{"loc":{"items":{"anyOf":[{"type":"string"},{"type":"integer"}]},"type":"array","title":"Location"},"msg":{"type":"string","title":"Message"},"type":{"type":"string","title":"Error Type"},"input":{"title":"Input"},"ctx":{"type":"object","title":"Context"}},"type":"object","required":["loc","msg","type"],"title":"ValidationError"}}}}
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RetailOps Copilot API",
+    "description": "RetailOps Copilot 的确定性只读分析工具层，供 Dify 原生编排、Dify 插件、OpenAPI 与 MCP Server 共用。数据库连接强制只读，所有金额由 SQL 计算。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "数据库与工具健康检查",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/capabilities": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "工具清单（与 MCP tools/list 一致）",
+        "operationId": "capabilities_api_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Capabilities Api Capabilities Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/query-sales-trend": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Query sales totals, rankings or trends",
+        "description": "Query GBP net or adjusted sales by month, country, product or day.",
+        "operationId": "query_sales_trend",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesTrendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Query Sales Trend"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/compare-periods": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Compare two periods",
+        "description": "Compare GBP sales between two inclusive periods and return growth and drivers.",
+        "operationId": "compare_periods",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Compare Periods"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/run-rfm": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Run RFM segmentation",
+        "description": "Query rule-based or frozen K-Means/Ward RFM segments for identifiable customers.",
+        "operationId": "run_rfm_segmentation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RfmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Run Rfm Segmentation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/analyze-cancellations": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Analyze cancellation orders",
+        "description": "Query cancellation value, cancellation rate and country or product distribution.",
+        "operationId": "analyze_cancellations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancellationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Analyze Cancellations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/generate-chart": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Generate chart data",
+        "description": "Return a verifiable line or bar chart data specification from SQL aggregates.",
+        "operationId": "generate_chart",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Generate Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/compose-weekly-report": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Compose an operating report",
+        "description": "Combine sales, country/product rankings, cancellations and RFM into one report.",
+        "operationId": "compose_weekly_report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Compose Weekly Report"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CancellationRequest": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "group_by": {
+            "type": "string",
+            "title": "Group By",
+            "default": "country"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "CancellationRequest"
+      },
+      "ChartRequest": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "chart_type": {
+            "type": "string",
+            "title": "Chart Type",
+            "default": "line"
+          },
+          "group_by": {
+            "type": "string",
+            "title": "Group By",
+            "default": "month"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "exclude_cancellations": {
+            "type": "boolean",
+            "title": "Exclude Cancellations",
+            "default": true
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "ChartRequest"
+      },
+      "CompareRequest": {
+        "properties": {
+          "current_start": {
+            "type": "string",
+            "title": "Current Start"
+          },
+          "current_end": {
+            "type": "string",
+            "title": "Current End"
+          },
+          "previous_start": {
+            "type": "string",
+            "title": "Previous Start"
+          },
+          "previous_end": {
+            "type": "string",
+            "title": "Previous End"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "exclude_cancellations": {
+            "type": "boolean",
+            "title": "Exclude Cancellations",
+            "default": true
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "default": "country"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end"
+        ],
+        "title": "CompareRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ReportRequest": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "ReportRequest"
+      },
+      "RfmRequest": {
+        "properties": {
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 10
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^(rules|kmeans|ward)$",
+            "title": "Model",
+            "default": "rules"
+          }
+        },
+        "type": "object",
+        "title": "RfmRequest"
+      },
+      "SalesTrendRequest": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "title": "Start Date",
+            "examples": [
+              "2011-10-01"
+            ]
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date",
+            "examples": [
+              "2011-10-31"
+            ]
+          },
+          "group_by": {
+            "type": "string",
+            "title": "Group By",
+            "default": "country",
+            "examples": [
+              "country"
+            ]
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "exclude_cancellations": {
+            "type": "boolean",
+            "title": "Exclude Cancellations",
+            "default": true
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "SalesTrendRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://host.docker.internal:8001",
+      "description": "RetailOps FastAPI (reachable from Dify Docker)"
+    }
+  ]
+}

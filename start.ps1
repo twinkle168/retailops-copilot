@@ -23,7 +23,8 @@ if (-not (Test-Path -LiteralPath ".\data\retail.db") -or $RebuildData) {
     python -X utf8 .\scripts\build_db.py --source $Source
 }
 
-Write-Host "RetailOps Copilot 启动中：http://127.0.0.1:$Port" -ForegroundColor Green
+Write-Host "RetailOps Copilot 工具后端启动中：http://127.0.0.1:$Port" -ForegroundColor Green
 Write-Host "Swagger：http://127.0.0.1:$Port/docs" -ForegroundColor Cyan
+Write-Host "OpenAPI 工具规范：http://127.0.0.1:$Port/openapi-tools.json" -ForegroundColor Cyan
 python -m uvicorn retailops.api:app --host 127.0.0.1 --port $Port
 

@@ -1,28 +1,28 @@
 # 可写进简历的真实表述
 
-以下数字均来自当前仓库真实运行结果。投递前请自己重新运行测试并理解每条技术选择，不要把固定题库 100% 写成开放场景准确率。
+以下内容只描述当前仓库保留的 **Dify 原生编排、工具协议接入与本地落地验证**。投递前请自己重新运行测试并理解每条技术表述。
 
 ## 简历项目版本
 
-**RetailOps Copilot：零售经营分析 Agent｜个人项目**
+**RetailOps Copilot：基于 Dify 原生编排的零售经营分析助理｜个人项目**
 
-- 基于 UCI Online Retail 的 541,909 条交易与 4,338 个客户，构建 Python/SQLite/FastAPI 只读分析服务；把销售趋势、周期对比、取消订单、报告和 RFM 封装为 6 个统一工具，并接入旧项目冻结的 K-Means/Ward k=4 聚类标签。
-- 设计 DeepSeek LLM-first 结构化规划层：模型只输出意图、日期、国家、分组、Top K、客群等受约束 JSON，Python 做白名单校验，失败自动降级规则；所有金额仍由参数化 SQL 计算。
-- 设计 5 份 Markdown 口径知识库（25 个章节），实现 BM25 + Ollama `bge-m3` dense + RRF 混合检索与 BM25 自动降级；38 题标注集实测 Dense Recall@5 100%、BM25 97.4%、Hybrid 97.4%，Hybrid MRR 0.9605 高于 BM25 0.8868；支持多轮槽位继承、指代解析、越界拒答、原理/计算过程解释和“总体变动→国家驱动→商品下钻→取消率变化”的诊断证据链。
-- 在 LLM 表达层增加确定性数字/日期一致性校验：金额、百分比、计数只能来自已核验草稿与工具 JSON，失败带差异重试一次，再失败回退草稿；真实 50 题全链路 52 个表达轮次拦截 5 次、纠错救回 5 次，最终 49/50（98%）、结构化数值 100%，覆盖 242,077 Tokens 的真实成本。
-- 建立固定 50 题回归集、38 题开发盲测和全新 26 题独立 V2 盲测；V2 中 LLM 规划器把综合答对率从规则规划器的 61.5% 提升至 100%，26 题全部由 LLM 成功规划、0 回退，无回答润色，P95 约 5.55 秒；另有 70 项 pytest 通过。
-- 用 FastAPI 与 MCP JSON-RPC stdio 共用 analytics 层；Docker 实际构建并健康运行；Dify 1.17.0 中原版 3 节点 Chatflow、**17 节点原生节点版**、自研 **0.0.3 签名插件**与 **RetailOps OpenAPI 自定义工具**均实际落地。原生版不调用 `/api/chat/plain`；插件六工具经 Dify ToolManager 实调成功，OpenAPI Provider 解析六个稳定 operationId 并真实返回销售数据。
+- 基于 UCI Online Retail 的 **541,909 条真实交易、38 个国家/地区和 4,338 位可识别客户**，构建 Python + SQLite + FastAPI 确定性只读工具后端；封装销售趋势、周期对比、RFM、取消订单、图表规约与经营报告 6 个白名单工具，所有金额由参数化 SQL 计算，数据库连接强制只读。
+- 在 **Dify 1.17.0** 中实际编排并发布 17 节点原生 Chatflow：`Question Classifier` 四分类、Dify 原生 Knowledge Retrieval、`Parameter Extractor`、Python Code 日期/枚举校验与多轮槽位继承、IF 分支、原生 HTTP 工具、结果自检、LLM 表达与会话变量 Assigner，不依赖聊天代理接口。
+- 将 5 份零售口径手册做成 Dify 原生知识库（47 chunks、Ollama `bge-m3` high-quality 索引、hybrid Top K=4）；口径问题只走知识检索，数据问题只调用 `/tools/*`，库存、成本、利润等不存在字段明确拒答。
+- 自研并实际安装 Dify 插件 **`twinkle168/retailops 0.0.3`**：使用 Dify CLI 完成打包、项目专钥签名、公钥验签与本地 `plugin_daemon` 安装；6/6 工具经 Dify ToolManager 真实调用，英国 2011-10 净销售额返回 `£935,404.14 / 1,811 单`。
+- 为 FastAPI 生成仅暴露 6 个 `/tools/*` 的专用 OpenAPI 规范并导入 Dify 自定义 Provider **`RetailOps OpenAPI`**；解析出 6 个稳定 `operationId`，实际调用 `query_sales_trend` 返回与原生工作流、插件一致的结果。
+- 实现 MCP JSON-RPC `stdio` 服务，与 FastAPI 共用同一套 tools/analytics 层；用官方 **MCP Inspector 2.20.0** CLI/Web UI 验证 `initialize`、`tools/list`、`tools/call`，严格 schema 检查 **0 errors / 0 warnings across 6 tools**。
+- 使用 Docker 实际构建并运行工具后端；Dify 1.17.0、插件守护进程与 17 节点应用均在本机实跑留证；当前自动化测试 **23 passed**，覆盖只读分析、API 工具路由、OpenAPI 工具规范、MCP schema 与协议调用。
 
 ## 面试时要说清楚的边界
 
-- 固定 50 题 100% 是回归成绩；独立 V2 26 题 100% 也只代表当前有限盲测，不代表开放世界无限问法保证。规则降级链路在同一 V2 只有 61.5%。
-- DeepSeek 规划器与表达层已真实调用；V2 记录 40,788 Tokens、0 回退、P95 5.55 秒（关闭回答润色）。API 密钥只在被 Git 忽略的本机 `.env`。
-- 50 题全链路表达评测中，本地模板 100%，LLM 规划+表达为 98%；唯一失败 D08 是语义正确的同义改写未包含验收要求的原词“不以 C 开头”，不能把字面失败改写成通过。表达层末轮 P50 约 5.41 秒，模板约 0.28 秒，成本明显更高。
-- 混合召回在 25 个片段上 Dense 最好，Hybrid 的 MRR 高于 BM25 但 Recall@5 未超过 Dense；结论只适用于这个小语料，不能写成混合必然优于单路。
-- 本机已实际用 Docker 构建并健康运行 RetailOps 容器；Dify 1.17.0 中已发布原版 v1 与 `RetailOps Copilot - dddify完整版` version 10。完整版 17 节点、47 chunks 知识库、自研 0.0.3 插件（ToolManager 六工具全通）、RetailOps OpenAPI 自定义 Provider（六工具解析并实调）均已实跑并留证。本地插件采用项目专钥签名与第三方验签配置，不代表已上架 Marketplace。
-- RFM 同时提供规则五分位六客群与旧项目冻结 K-Means/Ward 四客群；K-Means 高价值核心客 755 人、Ward 825 人。统一排除八字段完全相同的后续重复行后，CustomerID、R、F、Monetary 与旧项目全量对齐，不把内部指标写成分类准确率。
+- 项目当前主线是 Dify 原生编排；大模型分类、参数抽取、知识检索、表达和会话变量都在 Dify 中，FastAPI 只负责确定性计算，不保存模型 Key。
+- 原生工作流支持口径、销售、对比、取消、RFM 与报告；重复行审计不在原生路由内，会明确提示不支持，不伪造结果。
+- 原生数据分支的金额来自工具 JSON，LLM 不能重算金额；但 Dify 侧没有另写独立 Python 数字一致性重试器，不能把它写成已有能力。
+- 自研插件使用本地第三方验签配置通过安装，只证明本机插件运行时、签名和工具调用链路，不代表已上架 Dify Marketplace。
+- OpenAPI、插件与 MCP 是三条并列的工具接入方式，底层复用同一套 analytics 函数；它们不是三套独立业务实现。
+- 所有服务均运行在本机，未做公网部署；本机 Docker 验证证据与可复现代码已归档。
 
 ## 30 秒口述版
 
-我做的不是通用聊天机器人，而是零售经营分析 Agent。DeepSeek 负责把口语规划成受限 JSON，Python 校验后调用只读 SQL 或 RFM 工具，金额绝不由模型计算；表达层改写后再做数字/日期一致性校验，失败重试，仍失败回退草稿。知识检索支持 BM25、`bge-m3` dense 与 RRF hybrid，并实测召回；Dify 里还实际搭了 17 节点原生版，并把自研 0.0.3 插件和 OpenAPI 自定义工具都装好、调通；MCP 由官方 Inspector 2.20.0 CLI/Web UI 验通，严格 schema 检查 0 errors/0 warnings。全新 26 题盲测规划层 100%，50 题真实表达链路 49/50、数字校验首轮拦截 5 次并全部救回，另有 70 项 pytest 和真实 Dify/Docker 部署验证。
-
+我这个项目重点不是做一个聊天网页，而是把零售经营分析工具真正接入 Dify 和 MCP。Dify 1.17 里我实际搭了 17 个原生节点，分类、知识库检索、参数抽取、Code 校验、HTTP 工具、结果自检和会话变量写回都在 Dify 完成，金额由只读 SQL 工具计算。除了原生工作流，我还把同一套工具做成自研 Dify 插件和 OpenAPI 工具，六工具都真实调用；再通过官方 MCP Inspector 2.20 用 stdio 验通六个工具，strict schema 是 0 errors、0 warnings。Docker、插件签名安装、Dify version 10 发布和自动化测试都有实跑留证。
