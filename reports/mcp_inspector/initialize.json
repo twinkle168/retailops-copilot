@@ -1,0 +1,13 @@
+{
+  "serverInfo": {
+    "name": "retailops-copilot",
+    "version": "1.0.0"
+  },
+  "protocolVersion": "2025-11-25",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "instructions": "RetailOps 零售经营分析工具。先查指标口径，再调用工具；金额单位为 GBP，不允许编造库存、利润或预测值。"
+}

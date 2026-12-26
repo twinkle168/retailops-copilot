@@ -1,0 +1,14 @@
+# 本地自研插件验签配置。
+# 配合 Dify 官方 docker-compose.yaml 使用：
+# docker compose ^
+#   -f D:\dify-main\docker\docker-compose.yaml ^
+#   -f C:\Users\17678\Desktop\AI应用\retailops-copilot\dify\docker-compose.plugin-thirdparty.override.yml ^
+#   up -d --no-deps plugin_daemon
+services:
+  plugin_daemon:
+    environment:
+      FORCE_VERIFYING_SIGNATURE: "false"
+      THIRD_PARTY_SIGNATURE_VERIFICATION_ENABLED: "true"
+      THIRD_PARTY_SIGNATURE_VERIFICATION_PUBLIC_KEYS: /app/keys/retailops-public.pem
+    volumes:
+      - C:/Users/17678/Desktop/AI应用/retailops-copilot/dify/keys/retailops-public.pem:/app/keys/retailops-public.pem:ro

@@ -1,0 +1,13 @@
+[project]
+name = "retailops-copilot"
+version = "1.0.0"
+description = "Grounded retail analytics copilot for UCI Online Retail"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+

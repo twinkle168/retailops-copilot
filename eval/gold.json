@@ -1,0 +1,719 @@
+{
+  "D01": {
+    "kind": null
+  },
+  "D02": {
+    "kind": null
+  },
+  "D03": {
+    "kind": null
+  },
+  "D04": {
+    "kind": null
+  },
+  "D05": {
+    "kind": null
+  },
+  "D06": {
+    "kind": null
+  },
+  "D07": {
+    "kind": null
+  },
+  "D08": {
+    "kind": null
+  },
+  "G01": {
+    "kind": null
+  },
+  "G02": {
+    "kind": null
+  },
+  "G03": {
+    "kind": null
+  },
+  "G04": {
+    "kind": null
+  },
+  "G05": {
+    "kind": null
+  },
+  "G06": {
+    "kind": null
+  },
+  "S01": {
+    "kind": "total",
+    "value": 935404.14
+  },
+  "S02": {
+    "kind": "total",
+    "value": 31696.37
+  },
+  "S03": {
+    "kind": "total",
+    "value": 821452.73
+  },
+  "S04": {
+    "kind": "total",
+    "value": 13246.35
+  },
+  "S05": {
+    "kind": "total",
+    "value": 5106.73
+  },
+  "S06": {
+    "kind": "total",
+    "value": 558448.56
+  },
+  "R01": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 935404.14
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 40708.65
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 33471.05
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 31628.42
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 24302.92
+      }
+    ]
+  },
+  "R02": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 1319934.07
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 31696.37
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 30713.43
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 27967.68
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 25874.01
+      }
+    ]
+  },
+  "R03": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "Manual",
+        "group_id": "M",
+        "value": 21188.67
+      },
+      {
+        "label": "DOTCOM POSTAGE",
+        "group_id": "DOT",
+        "value": 17955.13
+      },
+      {
+        "label": "REGENCY CAKESTAND 3 TIER",
+        "group_id": "22423",
+        "value": 13255.74
+      },
+      {
+        "label": "RABBIT NIGHT LIGHT",
+        "group_id": "23084",
+        "value": 12256.87
+      },
+      {
+        "label": "DOORMAT KEEP CALM AND COME IN",
+        "group_id": "23284",
+        "value": 11590.5
+      }
+    ]
+  },
+  "R04": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 618345.53
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 26858.09
+      },
+      {
+        "label": "Australia",
+        "group_id": "Australia",
+        "value": 25187.77
+      }
+    ]
+  },
+  "R05": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "DOTCOM POSTAGE",
+        "group_id": "DOT",
+        "value": 15177.4
+      },
+      {
+        "label": "SET OF TEA COFFEE SUGAR TINS PANTRY",
+        "group_id": "23243",
+        "value": 9981.41
+      },
+      {
+        "label": "REGENCY CAKESTAND 3 TIER",
+        "group_id": "22423",
+        "value": 9619.53
+      },
+      {
+        "label": "JUMBO BAG RED RETROSPOT",
+        "group_id": "85099B",
+        "value": 8880.17
+      },
+      {
+        "label": "WHITE HANGING HEART T-LIGHT HOLDER",
+        "group_id": "85123A",
+        "value": 6945.66
+      }
+    ]
+  },
+  "R06": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 746082.22
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 15205.74
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 10033.26
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 9616.31
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 8784.48
+      }
+    ]
+  },
+  "T01": {
+    "kind": "trend",
+    "rows": [
+      {
+        "label": "2011-01",
+        "value": 689811.61
+      },
+      {
+        "label": "2011-02",
+        "value": 522545.56
+      },
+      {
+        "label": "2011-03",
+        "value": 716215.26
+      },
+      {
+        "label": "2011-04",
+        "value": 536968.49
+      },
+      {
+        "label": "2011-05",
+        "value": 769296.61
+      },
+      {
+        "label": "2011-06",
+        "value": 760547.01
+      },
+      {
+        "label": "2011-07",
+        "value": 718076.12
+      },
+      {
+        "label": "2011-08",
+        "value": 757841.38
+      },
+      {
+        "label": "2011-09",
+        "value": 1056435.19
+      },
+      {
+        "label": "2011-10",
+        "value": 1151263.73
+      },
+      {
+        "label": "2011-11",
+        "value": 1503866.78
+      },
+      {
+        "label": "2011-12",
+        "value": 637790.33
+      }
+    ]
+  },
+  "T02": {
+    "kind": "trend",
+    "rows": [
+      {
+        "label": "2011-10-02",
+        "value": 11531.56
+      },
+      {
+        "label": "2011-10-03",
+        "value": 66243.94
+      },
+      {
+        "label": "2011-10-04",
+        "value": 48652.54
+      },
+      {
+        "label": "2011-10-05",
+        "value": 75460.77
+      },
+      {
+        "label": "2011-10-06",
+        "value": 62761.92
+      },
+      {
+        "label": "2011-10-07",
+        "value": 53692.5
+      },
+      {
+        "label": "2011-10-09",
+        "value": 12273.1
+      },
+      {
+        "label": "2011-10-10",
+        "value": 48121.66
+      },
+      {
+        "label": "2011-10-11",
+        "value": 52537.31
+      },
+      {
+        "label": "2011-10-12",
+        "value": 32083.11
+      },
+      {
+        "label": "2011-10-13",
+        "value": 37232.47
+      },
+      {
+        "label": "2011-10-14",
+        "value": 36294.58
+      },
+      {
+        "label": "2011-10-16",
+        "value": 21767.94
+      },
+      {
+        "label": "2011-10-17",
+        "value": 51925.61
+      },
+      {
+        "label": "2011-10-18",
+        "value": 45277.92
+      },
+      {
+        "label": "2011-10-19",
+        "value": 42467.72
+      },
+      {
+        "label": "2011-10-20",
+        "value": 60969.14
+      },
+      {
+        "label": "2011-10-21",
+        "value": 63173.39
+      },
+      {
+        "label": "2011-10-23",
+        "value": 12156.57
+      },
+      {
+        "label": "2011-10-24",
+        "value": 48335.52
+      },
+      {
+        "label": "2011-10-25",
+        "value": 41192.55
+      },
+      {
+        "label": "2011-10-26",
+        "value": 37729.47
+      },
+      {
+        "label": "2011-10-27",
+        "value": 57201.78
+      },
+      {
+        "label": "2011-10-28",
+        "value": 40455.26
+      },
+      {
+        "label": "2011-10-30",
+        "value": 34397.95
+      },
+      {
+        "label": "2011-10-31",
+        "value": 57327.45
+      }
+    ]
+  },
+  "T03": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 8255661.87
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 276661.86
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 273107.26
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 213472.66
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 200009.06
+      }
+    ]
+  },
+  "T04": {
+    "kind": "trend",
+    "rows": [
+      {
+        "label": "2011-08",
+        "value": 757841.38
+      },
+      {
+        "label": "2011-09",
+        "value": 1056435.19
+      },
+      {
+        "label": "2011-10",
+        "value": 1151263.73
+      }
+    ]
+  },
+  "M01": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 876246.45
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 40708.65
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 30604.27
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 25017.64
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 23292.62
+      }
+    ]
+  },
+  "M02": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 935404.14
+      },
+      {
+        "label": "Netherlands",
+        "group_id": "Netherlands",
+        "value": 40708.65
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 33471.05
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 31628.42
+      },
+      {
+        "label": "EIRE",
+        "group_id": "EIRE",
+        "value": 24302.92
+      }
+    ]
+  },
+  "M03": {
+    "kind": "rfm_overview",
+    "customers": 3920,
+    "monetary": 7285024.64,
+    "top_segment": "冠军客户",
+    "top_customers": 844,
+    "top_monetary": 4575042.57,
+    "top_share": 0.628006
+  },
+  "M04": {
+    "kind": "total",
+    "value": 1319934.07
+  },
+  "M05": {
+    "kind": "rank",
+    "rows": [
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 33471.05
+      }
+    ]
+  },
+  "M06": {
+    "kind": "compare",
+    "current": 31696.37,
+    "previous": 33471.05,
+    "change": -1774.68,
+    "growth_rate": -0.053021
+  },
+  "M07": {
+    "kind": "rfm_overview",
+    "customers": 3920,
+    "monetary": 7285024.64,
+    "top_segment": "冠军客户",
+    "top_customers": 844,
+    "top_monetary": 4575042.57,
+    "top_share": 0.628006
+  },
+  "M08": {
+    "kind": "rfm_overview",
+    "customers": 3920,
+    "monetary": 7285024.64,
+    "top_segment": "冠军客户",
+    "top_customers": 844,
+    "top_monetary": 4575042.57,
+    "top_share": 0.628006
+  },
+  "F01": {
+    "kind": "rfm_segment",
+    "customers": 941,
+    "monetary": 5741913.58
+  },
+  "F02": {
+    "kind": "rfm_segment",
+    "customers": 941,
+    "monetary": 5741913.58
+  },
+  "F03": {
+    "kind": "rfm_segment",
+    "customers": 714,
+    "monetary": 1101322.83
+  },
+  "F04": {
+    "kind": "rfm_overview",
+    "customers": 4338,
+    "monetary": 8887208.89,
+    "top_segment": "冠军客户",
+    "top_customers": 941,
+    "top_monetary": 5741913.58,
+    "top_share": 0.646087
+  },
+  "F05": {
+    "kind": "rfm_overview",
+    "customers": 87,
+    "monetary": 208934.31,
+    "top_segment": "冠军客户",
+    "top_customers": 27,
+    "top_monetary": 132147.68,
+    "top_share": 0.632484
+  },
+  "C01": {
+    "kind": "cancellations",
+    "total_cancellation_value": 81895.5,
+    "cancellation_rate": 0.066411,
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 59157.69
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 8453.41
+      },
+      {
+        "label": "Singapore",
+        "group_id": "Singapore",
+        "value": 6068.06
+      },
+      {
+        "label": "Spain",
+        "group_id": "Spain",
+        "value": 3558.29
+      },
+      {
+        "label": "USA",
+        "group_id": "USA",
+        "value": 1579.51
+      }
+    ]
+  },
+  "C02": {
+    "kind": "cancellations",
+    "total_cancellation_value": 81895.5,
+    "cancellation_rate": 0.066411,
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 59157.69
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 8453.41
+      },
+      {
+        "label": "Singapore",
+        "group_id": "Singapore",
+        "value": 6068.06
+      },
+      {
+        "label": "Spain",
+        "group_id": "Spain",
+        "value": 3558.29
+      },
+      {
+        "label": "USA",
+        "group_id": "USA",
+        "value": 1579.51
+      }
+    ]
+  },
+  "C03": {
+    "kind": "cancellations",
+    "total_cancellation_value": 47720.98,
+    "cancellation_rate": 0.030756,
+    "rows": [
+      {
+        "label": "United Kingdom",
+        "group_id": "United Kingdom",
+        "value": 42524.28
+      },
+      {
+        "label": "Germany",
+        "group_id": "Germany",
+        "value": 1980.67
+      },
+      {
+        "label": "France",
+        "group_id": "France",
+        "value": 1058.25
+      },
+      {
+        "label": "Australia",
+        "group_id": "Australia",
+        "value": 436.73
+      },
+      {
+        "label": "Italy",
+        "group_id": "Italy",
+        "value": 327.33
+      }
+    ]
+  },
+  "C04": {
+    "kind": "cancellations",
+    "total_cancellation_value": 70569.78,
+    "cancellation_rate": 0.08491,
+    "rows": [
+      {
+        "label": "Manual",
+        "group_id": "M",
+        "value": 44418.42
+      },
+      {
+        "label": "AMAZON FEE",
+        "group_id": "AMAZONFEE",
+        "value": 10325.42
+      },
+      {
+        "label": "COLOUR GLASS. STAR T-LIGHT HOLDER",
+        "group_id": "71477",
+        "value": 1157.75
+      }
+    ]
+  },
+  "P01": {
+    "kind": "report",
+    "net_sales": 1151263.73,
+    "cancellation_value": 81895.5
+  },
+  "P02": {
+    "kind": "report",
+    "net_sales": 275970.35,
+    "cancellation_value": 12866.6
+  },
+  "E01": {
+    "kind": null
+  }
+}

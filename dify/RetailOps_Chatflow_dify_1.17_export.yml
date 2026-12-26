@@ -1,0 +1,215 @@
+app:
+  description: RetailOps Copilot 零售经营分析助手。此 Chatflow 通过 HTTP 节点连接本地 FastAPI Agent，保留完整口径、工具、多轮与拒答能力。
+  icon: 🛒
+  icon_background: '#E5F1ED'
+  icon_type: emoji
+  mode: advanced-chat
+  name: RetailOps Copilot
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables:
+  - description: 最近一次成功查询使用的指标
+    id: 65c9e8c8-7b89-4c0f-a6c6-000000000001
+    name: current_metric
+    selector:
+    - conversation
+    - current_metric
+    value: ''
+    value_type: string
+  - description: 最近一次成功查询的起始日期
+    id: 65c9e8c8-7b89-4c0f-a6c6-000000000002
+    name: current_start_date
+    selector:
+    - conversation
+    - current_start_date
+    value: ''
+    value_type: string
+  - description: 最近一次成功查询的结束日期
+    id: 65c9e8c8-7b89-4c0f-a6c6-000000000003
+    name: current_end_date
+    selector:
+    - conversation
+    - current_end_date
+    value: ''
+    value_type: string
+  - description: 最近一次成功查询的国家或主体
+    id: 65c9e8c8-7b89-4c0f-a6c6-000000000004
+    name: last_subject
+    selector:
+    - conversation
+    - last_subject
+    value: ''
+    value_type: string
+  environment_variables:
+  - description: RetailOps FastAPI 地址；Dify Docker 访问宿主机时不要写 localhost
+    id: 65c9e8c8-7b89-4c0f-a6c6-000000000011
+    name: RETAILOPS_API_BASE
+    selector:
+    - env
+    - RETAILOPS_API_BASE
+    value: http://host.docker.internal:8001
+    value_type: string
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .TXT
+      - .MD
+      - .CSV
+      allowed_file_types:
+      - image
+      - document
+      allowed_file_upload_methods:
+      - local_file
+      enabled: false
+      number_limits: 3
+    opening_statement: 你好，我是 RetailOps 经营分析助理。你可以问：2011 年 10 月英国净销售额是多少？也可以直接说“再看
+      11 月”。
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+    - 2011 年 10 月各国家销售额前五名是谁？
+    - 11 月比 10 月增长了吗？
+    - 把取消订单也算进去再看。
+    - 第一名的客户主要是哪类？
+    suggested_questions_after_answer:
+      enabled: true
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: edge-start-http
+      source: '17200000000000000000000000000001'
+      sourceHandle: source
+      target: '17200000000000000000000000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: answer
+      id: edge-http-answer
+      source: '17200000000000000000000000000002'
+      sourceHandle: source
+      target: '17200000000000000000000000000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 接收用户本轮中文问题
+        selected: false
+        title: 开始
+        type: start
+        variables: []
+      dragging: false
+      height: 100
+      id: '17200000000000000000000000000001'
+      position:
+        x: 80
+        y: 280
+      positionAbsolute:
+        x: 80
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-32
+            key: ''
+            type: text
+            value: '{"message":"{{#sys.query#}}","session_id":"dify-{{#sys.user_id#}}"}'
+          type: raw-text
+        desc: 调用 FastAPI Agent；由同一套只读 analytics 函数完成 RAG、工具与多轮
+        headers: 'Content-Type: application/json
+
+          '
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 200
+        selected: false
+        ssl_verify: true
+        timeout:
+          connect: 10
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+          read: 45
+          write: 0
+        title: 调用 RetailOps Agent
+        type: http-request
+        url: '{{#env.RETAILOPS_API_BASE#}}/api/chat/plain'
+        variables: []
+      dragging: false
+      height: 183
+      id: '17200000000000000000000000000002'
+      position:
+        x: 380
+        y: 260
+      positionAbsolute:
+        x: 380
+        y: 260
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 0
+    - data:
+        answer: '{{#17200000000000000000000000000002.body#}}'
+        desc: 返回 Agent 的结构化回答正文
+        selected: false
+        title: 输出经营分析
+        type: answer
+        variables: []
+      dragging: false
+      height: 129
+      id: '17200000000000000000000000000003'
+      position:
+        x: 740
+        y: 270
+      positionAbsolute:
+        x: 740
+        y: 270
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 0
+    viewport:
+      x: -494.45
+      y: 135.95
+      zoom: 0.9
+  rag_pipeline_variables: []

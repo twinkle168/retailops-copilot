@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"metric\": \"net_sales_gbp\", \"group_by\": \"country\", \"start_date\": \"2011-10-01\", \"end_date\": \"2011-10-31\", \"country\": \"United Kingdom\", \"exclude_cancellations\": true, \"top_k\": 1, \"total_value\": 935404.14, \"rows\": [{\"country\": \"United Kingdom\", \"label\": \"United Kingdom\", \"group_id\": \"United Kingdom\", \"value\": 935404.14, \"orders\": 1811, \"units\": 503311, \"share\": 1.0, \"rank\": 1}], \"definition\": {\"metric\": \"net_sales_gbp\", \"label\": \"净销售额\", \"unit\": \"GBP\", \"calculation\": \"有效商品明细 Quantity × UnitPrice 汇总；排除取消订单、数量<=0、非正单价明细，以及八字段完全相同的后续重复行（保留首次出现）\", \"exclude_cancellations\": true}, \"notes\": [\"份额 = 当前分组销售额 / 当前筛选范围总销售额\", \"商品按 StockCode 分组，并展示该商品编码在筛选范围内出现次数最多的描述\"]}"
+    }
+  ],
+  "isError": false
+}

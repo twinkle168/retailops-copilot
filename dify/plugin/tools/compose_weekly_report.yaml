@@ -1,0 +1,42 @@
+identity:
+  name: compose_weekly_report
+  label: {en_US: Compose operating report, zh_Hans: 生成经营报告}
+  author: twinkle168
+description:
+  human:
+    en_US: Compose sales, rankings, cancellations and RFM into a report.
+    zh_Hans: 组合销售、国家/商品排行、取消订单与 RFM，生成带口径和边界的经营报告。
+  llm: Use when the user asks for a weekly/monthly operating report over any inclusive date range. The title can say 周报 or 月报; do not fabricate margins or inventory.
+parameters:
+  - name: start_date
+    type: string
+    required: true
+    label: {en_US: Start date, zh_Hans: 开始日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 起始日期}
+    llm_description: Inclusive start date in YYYY-MM-DD.
+    form: llm
+  - name: end_date
+    type: string
+    required: true
+    label: {en_US: End date, zh_Hans: 结束日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 截止日期}
+    llm_description: Inclusive end date in YYYY-MM-DD.
+    form: llm
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家}
+    human_description: {en_US: Optional country scope, zh_Hans: 可选国家范围}
+    llm_description: Optional exact English country name.
+    form: llm
+  - name: title
+    type: string
+    required: false
+    label: {en_US: Report title, zh_Hans: 报告标题}
+    human_description: {en_US: Optional title shown in Markdown, zh_Hans: 可选报告标题}
+    llm_description: Optional report title preserving the user's weekly/monthly wording.
+    form: llm
+extra:
+  python:
+    source: tools/compose_weekly_report.py
+

@@ -1,0 +1,38 @@
+{"id":"Q01","category":"指标定义","query":"净销售额怎么算？","relevant":["metric_definitions:净销售额"]}
+{"id":"Q02","category":"指标定义","query":"为什么要剔除 C 开头的取消单？","relevant":["metric_definitions:为什么净销售额默认排除取消订单"]}
+{"id":"Q03","category":"指标定义","query":"把取消订单也算进去以后，销售额用哪个口径？","relevant":["metric_definitions:含取消单调整后销售额"]}
+{"id":"Q04","category":"指标定义","query":"客单价的分母为什么不是客户数？","relevant":["metric_definitions:有效订单数与客单价"]}
+{"id":"Q05","category":"指标定义","query":"缺少 CustomerID 的活跃客户能不能用来算复购率？","relevant":["metric_definitions:活跃客户数与客户数边界"]}
+{"id":"Q06","category":"指标定义","query":"取消率的分母是取消金额加什么？","relevant":["metric_definitions:取消金额与取消率"]}
+{"id":"Q07","category":"指标定义","query":"某国家贡献占比和增长率怎么算？","relevant":["metric_definitions:份额与增长率"]}
+{"id":"Q08","category":"指标定义","query":"上期是 0 时增长率为什么显示不适用？","relevant":["metric_definitions:份额与增长率"]}
+{"id":"Q09","category":"指标定义","query":"卖货收入背后的账务逻辑是什么？","relevant":["metric_definitions:净销售额"]}
+{"id":"Q10","category":"指标定义","query":"账上为什么把撤单拿掉？","relevant":["metric_definitions:为什么净销售额默认排除取消订单"]}
+{"id":"Q11","category":"指标定义","query":"平均每笔订单花多少钱，怎么算？","relevant":["metric_definitions:有效订单数与客单价"]}
+{"id":"Q12","category":"指标定义","query":"退单金额占整体多大比例？","relevant":["metric_definitions:取消金额与取消率"]}
+{"id":"Q13","category":"数据字典","query":"这份交易账本覆盖哪个时期、多少国家？","relevant":["data_dictionary:数据来源与适用范围"]}
+{"id":"Q14","category":"数据字典","query":"InvoiceNo、StockCode 和 CustomerID 分别是什么？","relevant":["data_dictionary:交易明细字段"]}
+{"id":"Q15","category":"数据字典","query":"is_valid_sale 和 is_cancellation 怎么派生？","relevant":["data_dictionary:派生字段与分层"]}
+{"id":"Q16","category":"数据字典","query":"为什么 2010-12 和 2011-12 不能直接解释成经营暴跌？","relevant":["data_dictionary:日期边界与口径提醒"]}
+{"id":"Q17","category":"数据字典","query":"一张订单有多条不同商品明细算重复行吗？","relevant":["data_dictionary:重复行与同一订单多明细"]}
+{"id":"Q18","category":"数据字典","query":"八个字段完全相同的后续行如何处理？","relevant":["data_dictionary:重复行与同一订单多明细"]}
+{"id":"Q19","category":"数据字典","query":"订单号以字母 C 开头代表什么？","relevant":["data_dictionary:交易明细字段"]}
+{"id":"Q20","category":"RFM","query":"RFM 的快照日和输入范围是什么？","relevant":["rfm_methodology:输入范围与快照日"]}
+{"id":"Q21","category":"RFM","query":"最近一次购买间隔、去重订单数和消费金额分别怎样得到？","relevant":["rfm_methodology:输入范围与快照日"]}
+{"id":"Q22","category":"RFM","query":"五等分切分为什么先 rank(method=first) 再 pd.qcut？","relevant":["rfm_methodology:五分位打分"]}
+{"id":"Q23","category":"RFM","query":"每个 RFM 分数档位分别有多少客户？","relevant":["rfm_methodology:五分位打分"]}
+{"id":"Q24","category":"RFM","query":"冠军客户需要满足哪些 R、F、M 条件？","relevant":["rfm_methodology:客群规则"]}
+{"id":"Q25","category":"RFM","query":"沉睡客户和流失预警怎么区分？","relevant":["rfm_methodology:客群规则"]}
+{"id":"Q26","category":"RFM","query":"RFM 客户金额能和全店销售额直接对账吗？","relevant":["rfm_methodology:使用边界"]}
+{"id":"Q27","category":"RFM","query":"K-Means 四类客群叫什么，轮廓系数是多少？","relevant":["rfm_methodology:旧-k-means-与-ward-聚类成果接入"]}
+{"id":"Q28","category":"RFM","query":"Ward 和 K-Means 的聚类指标与标签差异是什么？","relevant":["rfm_methodology:旧-k-means-与-ward-聚类成果接入"]}
+{"id":"Q29","category":"RFM","query":"客户按最近购买、购买次数和金额分群的依据是什么？","relevant":["rfm_methodology:五分位打分","rfm_methodology:客群规则"]}
+{"id":"Q30","category":"分析手册","query":"销售额下降时先看什么，再怎么拆国家或商品？","relevant":["analysis_playbook:销售额下降排查顺序"]}
+{"id":"Q31","category":"分析手册","query":"回答国家销售额排名时必须带份额吗？","relevant":["analysis_playbook:国家与商品排名分析"]}
+{"id":"Q32","category":"分析手册","query":"用户只说再看 11 月时，要继承哪些条件？","relevant":["analysis_playbook:连续追问规则"]}
+{"id":"Q33","category":"分析手册","query":"经营报告应该先写什么，再写什么？","relevant":["analysis_playbook:经营报告的组织方式"]}
+{"id":"Q34","category":"边界规则","query":"有没有库存量和毛利数据？","relevant":["guardrails:数据中不存在的字段"]}
+{"id":"Q35","category":"边界规则","query":"能不能把历史相关关系直接说成因果，或承诺下月销量？","relevant":["guardrails:预测与因果边界"]}
+{"id":"Q36","category":"边界规则","query":"日期格式写错或查询结果为空时应该怎么回复？","relevant":["guardrails:工具失败与空结果"]}
+{"id":"Q37","category":"边界规则","query":"回答中的金额和引用必须遵守哪些约束？","relevant":["guardrails:数值与引用约束"]}
+{"id":"Q38","category":"边界规则","query":"用户问这批货赚了多少钱，为什么不能回答？","relevant":["guardrails:数据中不存在的字段"]}

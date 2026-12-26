@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-label="RetailOps Copilot 系统架构图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f4ed"/><stop offset="1" stop-color="#edf3f0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#173b32" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#73857e"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#0f6b5c"/>
+    </marker>
+    <style>
+      .title{font:700 26px Georgia,"Microsoft YaHei",serif;fill:#162b24}
+      .subtitle{font:500 13px "Microsoft YaHei",sans-serif;fill:#687a73}
+      .box-title{font:700 15px "Microsoft YaHei",sans-serif;fill:#172d26}
+      .box-text{font:400 12px "Microsoft YaHei",sans-serif;fill:#5f716a}
+      .label{font:700 10px "Microsoft YaHei",sans-serif;fill:#0f6b5c;letter-spacing:1.2px}
+      .white-title{font:700 15px "Microsoft YaHei",sans-serif;fill:#ffffff}
+      .white-text{font:400 12px "Microsoft YaHei",sans-serif;fill:#d9ebe5}
+      .edge{stroke:#73857e;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .edge-green{stroke:#0f6b5c;stroke-width:2.5;fill:none;marker-end:url(#arrowGreen)}
+      .tag{font:700 10px "Microsoft YaHei",sans-serif;fill:#a84b30}
+    </style>
+  </defs>
+  <rect width="1200" height="720" rx="28" fill="url(#bg)"/>
+  <circle cx="1110" cy="90" r="160" fill="none" stroke="#dfe9e4" stroke-width="28"/>
+  <circle cx="1110" cy="90" r="96" fill="none" stroke="#e8eee9" stroke-width="20"/>
+  <text x="52" y="58" class="label">RETAILOPS COPILOT / SYSTEM ARCHITECTURE</text>
+  <text x="52" y="93" class="title">零售经营分析 Agent：从中文问题到可核验数字</text>
+  <text x="52" y="119" class="subtitle">LLM 只负责理解与表达；Python / SQL 负责计算；知识库负责口径；协议适配层不重复业务逻辑</text>
+
+  <!-- User -->
+  <g filter="url(#shadow)">
+    <rect x="52" y="176" width="190" height="104" rx="18" fill="#fffdf9" stroke="#ddd8cd"/>
+    <rect x="70" y="196" width="38" height="38" rx="12" fill="#fce7dc"/>
+    <path d="M80 224c0-7 6-13 13-13s13 6 13 13M89 209a5 5 0 1 1 10 0 5 5 0 0 1-10 0" fill="none" stroke="#d96443" stroke-width="2.5"/>
+    <text x="121" y="211" class="box-title">电商运营 / 业务经理</text>
+    <text x="121" y="231" class="box-text">用中文连续追问</text>
+    <text x="70" y="261" class="box-text">查数 · 看口径 · 写经营报告</text>
+  </g>
+
+  <!-- Entry paths -->
+  <g filter="url(#shadow)">
+    <rect x="292" y="168" width="350" height="324" rx="22" fill="#fffdf9" stroke="#ddd8cd"/>
+    <rect x="314" y="190" width="118" height="25" rx="12.5" fill="#e5f1ed"/>
+    <text x="329" y="207" class="label">智能体核心</text>
+    <text x="314" y="243" class="box-title">RetailOps Agent Runtime</text>
+    <text x="314" y="264" class="box-text">中文问题理解 · 多轮槽位继承 · 拒答与失败保护</text>
+
+    <rect x="314" y="286" width="306" height="58" rx="13" fill="#f4f1ea"/>
+    <rect x="328" y="300" width="30" height="30" rx="9" fill="#0f6b5c"/>
+    <text x="338" y="321" class="white-text">1</text>
+    <text x="371" y="309" class="box-title">口径检索 RAG</text>
+    <text x="371" y="328" class="box-text">BM25 + bge-m3 dense + RRF；失败回退</text>
+
+    <rect x="314" y="354" width="306" height="58" rx="13" fill="#f4f1ea"/>
+    <rect x="328" y="368" width="30" height="30" rx="9" fill="#0f6b5c"/>
+    <text x="338" y="389" class="white-text">2</text>
+    <text x="371" y="377" class="box-title">LLM-first 规划 + 规则降级</text>
+    <text x="371" y="396" class="box-text">DeepSeek 受限 JSON → Python 白名单校验</text>
+
+    <rect x="314" y="422" width="306" height="52" rx="13" fill="#f4f1ea"/>
+    <rect x="328" y="433" width="30" height="30" rx="9" fill="#e96743"/>
+    <text x="338" y="454" class="white-text">3</text>
+    <text x="371" y="442" class="box-title">解释、引用与边界</text>
+    <text x="371" y="461" class="box-text">LLM 润色 + 数字/日期一致性校验与草稿回退</text>
+  </g>
+
+  <!-- Entry connectors -->
+  <path d="M242 228 C265 228 269 228 292 228" class="edge-green"/>
+  <text x="244" y="218" class="tag">HTTPS / 本地 Web</text>
+
+  <!-- Two protocol adapters -->
+  <g filter="url(#shadow)">
+    <rect x="292" y="526" width="164" height="122" rx="18" fill="#173d35"/>
+    <text x="312" y="555" class="white-title">FastAPI Gateway</text>
+    <text x="312" y="577" class="white-text">/api/chat</text>
+    <text x="312" y="596" class="white-text">/tools/* · OpenAPI</text>
+    <text x="312" y="620" class="white-text">参数校验 · 统一错误码</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="478" y="526" width="164" height="122" rx="18" fill="#173d35"/>
+    <text x="498" y="555" class="white-title">MCP stdio Server</text>
+    <text x="498" y="577" class="white-text">initialize</text>
+    <text x="498" y="596" class="white-text">tools/list · tools/call</text>
+    <text x="498" y="620" class="white-text">JSON-RPC 2.0</text>
+  </g>
+  <path d="M430 492 L430 526" class="edge"/>
+  <path d="M504 492 C520 496 530 512 546 526" class="edge"/>
+  <text x="286" y="678" class="box-text">Dify / 前端</text>
+  <text x="474" y="678" class="box-text">Codex / Inspector / 通用 MCP 客户端</text>
+
+  <!-- Shared analytics -->
+  <g filter="url(#shadow)">
+    <rect x="708" y="168" width="440" height="344" rx="22" fill="#fffdf9" stroke="#ddd8cd"/>
+    <text x="734" y="199" class="label">同一套业务逻辑 / SINGLE SOURCE OF TRUTH</text>
+    <text x="734" y="230" class="box-title">Python analytics（纯函数、结构化 JSON）</text>
+    <g>
+      <rect x="734" y="252" width="188" height="68" rx="13" fill="#edf5f2"/>
+      <text x="752" y="278" class="box-title">query_sales_trend</text>
+      <text x="752" y="299" class="box-text">销售总额 · 国家/商品排行 · 趋势</text>
+    </g>
+    <g>
+      <rect x="938" y="252" width="184" height="68" rx="13" fill="#fff0e9"/>
+      <text x="956" y="278" class="box-title">compare_periods</text>
+      <text x="956" y="299" class="box-text">差额 · 增长率 · 变动驱动</text>
+    </g>
+    <g>
+      <rect x="734" y="334" width="188" height="68" rx="13" fill="#f7efdc"/>
+      <text x="752" y="360" class="box-title">run_rfm_segmentation</text>
+      <text x="752" y="381" class="box-text">4,338 客户 · 6 类客群 · 贡献</text>
+    </g>
+    <g>
+      <rect x="938" y="334" width="184" height="68" rx="13" fill="#edf1f8"/>
+      <text x="956" y="360" class="box-title">analyze_cancellations</text>
+      <text x="956" y="381" class="box-text">取消金额 · 取消率 · 分布</text>
+    </g>
+    <g>
+      <rect x="734" y="416" width="188" height="68" rx="13" fill="#f4f1ea"/>
+      <text x="752" y="442" class="box-title">generate_chart</text>
+      <text x="752" y="463" class="box-text">折线 / 柱状图数据规约</text>
+    </g>
+    <g>
+      <rect x="938" y="416" width="184" height="68" rx="13" fill="#e5f1ed"/>
+      <text x="956" y="442" class="box-title">compose_report</text>
+      <text x="956" y="463" class="box-text">组合工具 · 结论 · 建议 · 边界</text>
+    </g>
+  </g>
+  <path d="M642 268 C670 268 680 268 708 268" class="edge-green"/>
+  <path d="M642 584 C680 584 684 520 708 490" class="edge-green"/>
+  <text x="652" y="255" class="box-text">调用</text>
+  <text x="652" y="568" class="box-text">调用</text>
+
+  <!-- Data and knowledge -->
+  <g filter="url(#shadow)">
+    <rect x="734" y="550" width="188" height="112" rx="18" fill="#fffdf9" stroke="#ddd8cd"/>
+    <path d="M757 579c0-6 14-10 31-10s31 4 31 10v38c0 6-14 10-31 10s-31-4-31-10z" fill="none" stroke="#0f6b5c" stroke-width="3"/>
+    <path d="M757 598c8 5 15 7 31 7s23-2 31-7" fill="none" stroke="#0f6b5c" stroke-width="3"/>
+    <text x="834" y="585" class="box-title">retail.db</text>
+    <text x="834" y="606" class="box-text">只读 URI</text>
+    <text x="834" y="624" class="box-text">query_only=ON</text>
+    <text x="758" y="644" class="box-text">541,909 交易行 · 4,338 客户</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="944" y="550" width="204" height="112" rx="18" fill="#fffdf9" stroke="#ddd8cd"/>
+    <rect x="966" y="570" width="36" height="46" rx="8" fill="#fce7dc"/>
+    <path d="M976 585h16M976 595h16M976 605h11" stroke="#d96443" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="1017" y="585" class="box-title">knowledge_base</text>
+    <text x="1017" y="606" class="box-text">5 份 Markdown</text>
+    <text x="966" y="644" class="box-text">口径 / 数据字典 / RFM / 边界</text>
+  </g>
+  <path d="M900 512 L900 550" class="edge"/>
+  <path d="M980 512 C994 520 1020 530 1040 550" class="edge"/>
+  <text x="912" y="536" class="box-text">参数化 SQL</text>
+  <text x="1000" y="536" class="box-text">检索</text>
+
+  <!-- Legend -->
+  <g transform="translate(52 584)">
+    <rect x="0" y="0" width="190" height="100" rx="16" fill="#ffffff" fill-opacity=".58" stroke="#d8e2dd"/>
+    <text x="18" y="25" class="label">设计原则</text>
+    <text x="18" y="48" class="box-text">1. 数字不交给模型心算</text>
+    <text x="18" y="67" class="box-text">2. 原始流水不进向量库</text>
+    <text x="18" y="86" class="box-text">3. 失败不污染会话与结论</text>
+  </g>
+</svg>
+

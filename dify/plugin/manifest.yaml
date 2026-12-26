@@ -1,0 +1,30 @@
+version: 0.0.3
+type: plugin
+author: twinkle168
+created_at: "2026-12-26T13:38:00+08:00"
+name: retailops
+label:
+  en_US: RetailOps Copilot
+  zh_Hans: RetailOps 零售经营分析
+description:
+  en_US: Read-only retail analytics tools backed by UCI Online Retail.
+  zh_Hans: 基于 UCI Online Retail 的只读零售经营分析工具集。
+icon: icon.svg
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/retailops.yaml
+meta:
+  version: 0.0.3
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+

@@ -1,0 +1,54 @@
+identity:
+  name: analyze_cancellations
+  label: {en_US: Analyze cancellations, zh_Hans: 取消订单分析}
+  author: twinkle168
+description:
+  human:
+    en_US: Analyze cancellation value, rate and distribution.
+    zh_Hans: 分析以 C 开头取消订单的金额、取消率及国家/商品分布。
+  llm: Use for cancellation value, cancellation rate or countries/products with most cancellations. Do not use for "include cancellations in sales"; that is a sales query flag.
+parameters:
+  - name: start_date
+    type: string
+    required: true
+    label: {en_US: Start date, zh_Hans: 开始日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 起始日期}
+    llm_description: Inclusive start date in YYYY-MM-DD.
+    form: llm
+  - name: end_date
+    type: string
+    required: true
+    label: {en_US: End date, zh_Hans: 结束日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 截止日期}
+    llm_description: Inclusive end date in YYYY-MM-DD.
+    form: llm
+  - name: group_by
+    type: select
+    required: false
+    default: country
+    label: {en_US: Group by, zh_Hans: 分组}
+    human_description: {en_US: Country or product, zh_Hans: 按国家或商品}
+    llm_description: Distribution dimension.
+    form: llm
+    options:
+      - {value: country, label: {en_US: Country, zh_Hans: 国家}}
+      - {value: product, label: {en_US: Product, zh_Hans: 商品}}
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家/地区}
+    human_description: {en_US: Optional country filter, zh_Hans: 可选国家}
+    llm_description: Optional exact English country name.
+    form: llm
+  - name: top_k
+    type: number
+    required: false
+    default: 5
+    label: {en_US: Top K, zh_Hans: 返回条数}
+    human_description: {en_US: 1 to 50, zh_Hans: 排行条数}
+    llm_description: Number of ranked rows.
+    form: llm
+extra:
+  python:
+    source: tools/analyze_cancellations.py
+

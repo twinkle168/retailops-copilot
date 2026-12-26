@@ -1,0 +1,66 @@
+identity:
+  name: query_sales_trend
+  author: twinkle168
+  label:
+    en_US: Query sales trend
+    zh_Hans: 查询销售趋势与排行
+description:
+  human:
+    en_US: Query GBP sales by month, country, product or day.
+    zh_Hans: 按月份、国家、商品或天查询 GBP 销售额、订单数、销量与份额。
+  llm: Use for sales totals, country/product rankings and monthly/daily trends. Dates are inclusive YYYY-MM-DD. Net sales excludes cancellations by default. Dataset range is 2010-12-01 to 2011-12-09. Never invent numbers.
+parameters:
+  - name: start_date
+    type: string
+    required: true
+    label: {en_US: Start date, zh_Hans: 开始日期}
+    human_description: {en_US: Inclusive date in YYYY-MM-DD, zh_Hans: 起始日期，格式 YYYY-MM-DD，包含当天}
+    llm_description: Inclusive start date in YYYY-MM-DD.
+    form: llm
+  - name: end_date
+    type: string
+    required: true
+    label: {en_US: End date, zh_Hans: 结束日期}
+    human_description: {en_US: Inclusive date in YYYY-MM-DD, zh_Hans: 截止日期，格式 YYYY-MM-DD，包含当天}
+    llm_description: Inclusive end date in YYYY-MM-DD.
+    form: llm
+  - name: group_by
+    type: select
+    required: false
+    default: month
+    label: {en_US: Group by, zh_Hans: 分组维度}
+    human_description: {en_US: Aggregation dimension, zh_Hans: 按月份、国家、商品或天汇总}
+    llm_description: Aggregation dimension; default month.
+    options:
+      - {value: month, label: {en_US: Month, zh_Hans: 月份}}
+      - {value: country, label: {en_US: Country, zh_Hans: 国家/地区}}
+      - {value: product, label: {en_US: Product, zh_Hans: 商品}}
+      - {value: day, label: {en_US: Day, zh_Hans: 天}}
+    form: llm
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家/地区}
+    human_description: {en_US: Optional exact English country name, zh_Hans: 可选英文国家名，如 United Kingdom}
+    llm_description: Optional exact country name such as United Kingdom, France or Germany.
+    form: llm
+  - name: exclude_cancellations
+    type: boolean
+    required: false
+    default: true
+    label: {en_US: Exclude cancellations, zh_Hans: 排除取消订单}
+    human_description: {en_US: True for net sales; false adds cancellation offsets, zh_Hans: 默认 true 为净销售额；用户明确要求计入取消单时传 false}
+    llm_description: True for net sales. False only when user explicitly asks to include cancellation orders.
+    form: llm
+  - name: top_k
+    type: number
+    required: false
+    default: 10
+    label: {en_US: Top K, zh_Hans: 返回条数}
+    human_description: {en_US: 1 to 100, zh_Hans: 排行返回数量，1 到 100}
+    llm_description: Number of ranked rows, 1 to 100.
+    form: llm
+extra:
+  python:
+    source: tools/query_sales_trend.py
+

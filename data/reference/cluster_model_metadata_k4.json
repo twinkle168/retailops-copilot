@@ -1,0 +1,45 @@
+{
+  "version": "legacy_retail_rfm_k4_2026-12-09",
+  "n_customers": 4338,
+  "k": 4,
+  "source_repository": "twinkle168/retail-rfm-customer-segmentation",
+  "primary_model": "kmeans",
+  "mapping": {
+    "kmeans": {
+      "0": "沉睡流失客",
+      "1": "稳定成长中坚",
+      "2": "近期低频新客",
+      "3": "高价值核心客"
+    },
+    "ward": {
+      "0": "高价值核心客",
+      "1": "沉睡低价值客",
+      "2": "近期低频客",
+      "3": "稳定中价值客"
+    }
+  },
+  "metrics": {
+    "kmeans": {
+      "silhouette": 0.336574,
+      "davies_bouldin": 1.014147,
+      "calinski_harabasz": 3571.466444,
+      "sse": 3748.084747,
+      "sizes": [1519, 1172, 892, 755]
+    },
+    "ward": {
+      "silhouette": 0.284152,
+      "davies_bouldin": 1.105644,
+      "calinski_harabasz": 2999.056435,
+      "sse": 4230.887382,
+      "sizes": [825, 1509, 716, 1288]
+    }
+  },
+  "provenance": {
+    "feature_set": "标准化后的 Recency、Frequency、Monetary；k=4",
+    "legacy_cleaning": "镜像旧项目的数据质量规则：八字段完全相同的后续行保留首行，不进入有效销售、取消单或客户 RFM",
+    "alignment": "CustomerID 集合 4,338/4,338 完全一致；Recency、Frequency、Monetary 均全量对齐（Monetary 仅余 0.004 GBP 浮点舍入差）",
+    "monetary_difference": "统一重复行政策后，客户级 Monetary 差异行数为 0，原 951 户/约 0.27% 差异已消除",
+    "interpretation": "聚类标签是旧冻结模型的客群解释，不是因果结论，也不表示分类准确率"
+  }
+}
+

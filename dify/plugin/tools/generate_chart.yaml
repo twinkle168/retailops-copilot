@@ -1,0 +1,75 @@
+identity:
+  name: generate_chart
+  label: {en_US: Generate chart data, zh_Hans: 生成图表数据}
+  author: twinkle168
+description:
+  human:
+    en_US: Return a controlled line or bar chart data specification.
+    zh_Hans: 返回受控折线图或柱状图数据规约，不生成不受控图片。
+  llm: Use only when the user explicitly wants a line/bar chart or visual trend. Numbers come from the same sales analytics function.
+parameters:
+  - name: start_date
+    type: string
+    required: true
+    label: {en_US: Start date, zh_Hans: 开始日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 起始日期}
+    llm_description: Inclusive start date in YYYY-MM-DD.
+    form: llm
+  - name: end_date
+    type: string
+    required: true
+    label: {en_US: End date, zh_Hans: 结束日期}
+    human_description: {en_US: Inclusive YYYY-MM-DD, zh_Hans: 截止日期}
+    llm_description: Inclusive end date in YYYY-MM-DD.
+    form: llm
+  - name: chart_type
+    type: select
+    required: false
+    default: line
+    label: {en_US: Chart type, zh_Hans: 图表类型}
+    human_description: {en_US: Line or bar, zh_Hans: 折线或柱状}
+    llm_description: Chart type.
+    form: llm
+    options:
+      - {value: line, label: {en_US: Line, zh_Hans: 折线图}}
+      - {value: bar, label: {en_US: Bar, zh_Hans: 柱状图}}
+  - name: group_by
+    type: select
+    required: false
+    default: month
+    label: {en_US: Group by, zh_Hans: 分组}
+    human_description: {en_US: Month, country, product or day, zh_Hans: 月份、国家、商品或天}
+    llm_description: Aggregation dimension.
+    form: llm
+    options:
+      - {value: month, label: {en_US: Month, zh_Hans: 月份}}
+      - {value: country, label: {en_US: Country, zh_Hans: 国家}}
+      - {value: product, label: {en_US: Product, zh_Hans: 商品}}
+      - {value: day, label: {en_US: Day, zh_Hans: 天}}
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家}
+    human_description: {en_US: Optional country, zh_Hans: 可选国家}
+    llm_description: Optional exact English country name.
+    form: llm
+  - name: exclude_cancellations
+    type: boolean
+    required: false
+    default: true
+    label: {en_US: Exclude cancellations, zh_Hans: 排除取消订单}
+    human_description: {en_US: Defaults true, zh_Hans: 默认排除}
+    llm_description: Use net sales by default.
+    form: llm
+  - name: top_k
+    type: number
+    required: false
+    default: 10
+    label: {en_US: Bars, zh_Hans: 柱数}
+    human_description: {en_US: 1 to 100 for ranked dimensions, zh_Hans: 排行维度返回数量}
+    llm_description: Maximum ranked bars.
+    form: llm
+extra:
+  python:
+    source: tools/generate_chart.py
+

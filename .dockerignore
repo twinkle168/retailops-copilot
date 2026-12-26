@@ -1,0 +1,16 @@
+.git
+.gitignore
+.secrets
+.tools
+.pytest_cache
+__pycache__
+*.pyc
+.venv
+.env
+data/*.db-*
+data/retail_before_*.db
+data/raw
+data/cache
+reports/renders/edge.*
+server.*.log
+

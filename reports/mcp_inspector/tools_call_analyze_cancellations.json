@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"metric\": \"cancellation_value_gbp\", \"group_by\": \"country\", \"start_date\": \"2011-10-01\", \"end_date\": \"2011-10-31\", \"country\": null, \"total_cancellation_value\": 81895.5, \"cancellation_orders\": 362, \"cancelled_units\": 22952, \"valid_net_sales\": 1151263.73, \"cancellation_rate\": 0.066411, \"rows\": [{\"country\": \"United Kingdom\", \"label\": \"United Kingdom\", \"group_id\": \"United Kingdom\", \"rank\": 1, \"cancellation_value\": 59157.69, \"cancellation_orders\": 315, \"cancelled_units\": 20103}, {\"country\": \"France\", \"label\": \"France\", \"group_id\": \"France\", \"rank\": 2, \"cancellation_value\": 8453.41, \"cancellation_orders\": 8, \"cancelled_units\": 70}, {\"country\": \"Singapore\", \"label\": \"Singapore\", \"group_id\": \"Singapore\", \"rank\": 3, \"cancellation_value\": 6068.06, \"cancellation_orders\": 1, \"cancelled_units\": 2}], \"definition\": {\"metric\": \"cancellation_value_gbp\", \"label\": \"取消金额\", \"unit\": \"GBP\", \"calculation\": \"取消单为 InvoiceNo 以 C 开头的明细；取消金额取 Quantity×UnitPrice 的绝对值。取消率 = 取消金额 / (取消金额 + 非取消有效净销售额)。\"}, \"notes\": [\"取消订单数按 InvoiceNo 去重\", \"未把 Quantity<0 且 InvoiceNo 不以 C 开头的库存调整行计入取消订单\"]}"
+    }
+  ],
+  "isError": false
+}

@@ -1,0 +1,76 @@
+identity:
+  name: compare_periods
+  label: {en_US: Compare periods, zh_Hans: 对比两个时期}
+  author: twinkle168
+description:
+  human:
+    en_US: Compare net sales between two inclusive date ranges.
+    zh_Hans: 对比本期与上期净销售额，返回差额、增长率和国家/商品变动驱动。
+  llm: Use for period-over-period growth, decline and contribution drivers. All dates are inclusive YYYY-MM-DD.
+parameters:
+  - name: current_start
+    type: string
+    required: true
+    label: {en_US: Current start, zh_Hans: 本期开始}
+    human_description: {en_US: Current period start date, zh_Hans: 本期起始日}
+    llm_description: Current period inclusive start date.
+    form: llm
+  - name: current_end
+    type: string
+    required: true
+    label: {en_US: Current end, zh_Hans: 本期结束}
+    human_description: {en_US: Current period end date, zh_Hans: 本期截止日}
+    llm_description: Current period inclusive end date.
+    form: llm
+  - name: previous_start
+    type: string
+    required: true
+    label: {en_US: Previous start, zh_Hans: 上期开始}
+    human_description: {en_US: Previous period start date, zh_Hans: 上期起始日}
+    llm_description: Previous period inclusive start date.
+    form: llm
+  - name: previous_end
+    type: string
+    required: true
+    label: {en_US: Previous end, zh_Hans: 上期结束}
+    human_description: {en_US: Previous period end date, zh_Hans: 上期截止日}
+    llm_description: Previous period inclusive end date.
+    form: llm
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家/地区}
+    human_description: {en_US: Optional country filter, zh_Hans: 可选国家筛选}
+    llm_description: Optional exact English country name.
+    form: llm
+  - name: exclude_cancellations
+    type: boolean
+    required: false
+    default: true
+    label: {en_US: Exclude cancellations, zh_Hans: 排除取消订单}
+    human_description: {en_US: Defaults to net sales, zh_Hans: 默认排除取消单}
+    llm_description: True for net sales; false for adjusted sales including cancellations.
+    form: llm
+  - name: by
+    type: select
+    required: false
+    default: country
+    label: {en_US: Driver dimension, zh_Hans: 变动驱动维度}
+    human_description: {en_US: Country or product, zh_Hans: 按国家或商品拆解}
+    llm_description: Dimension used to explain change.
+    options:
+      - {value: country, label: {en_US: Country, zh_Hans: 国家}}
+      - {value: product, label: {en_US: Product, zh_Hans: 商品}}
+    form: llm
+  - name: top_k
+    type: number
+    required: false
+    default: 5
+    label: {en_US: Drivers, zh_Hans: 驱动条数}
+    human_description: {en_US: 1 to 50, zh_Hans: 返回多少个变动驱动}
+    llm_description: Number of change drivers to return.
+    form: llm
+extra:
+  python:
+    source: tools/compare_periods.py
+

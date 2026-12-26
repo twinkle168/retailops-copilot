@@ -1,0 +1,39 @@
+identity:
+  author: twinkle168
+  name: retailops
+  label:
+    en_US: RetailOps Copilot
+    zh_Hans: RetailOps 零售经营分析
+  description:
+    en_US: Read-only SQL analytics over UCI Online Retail. Amounts are in GBP.
+    zh_Hans: 基于 UCI Online Retail 的只读 SQL 分析工具，金额单位为 GBP。
+  icon: icon.svg
+  tags:
+    - business
+    - finance
+    - productivity
+credentials_for_provider:
+  api_base:
+    type: text-input
+    required: true
+    label:
+      en_US: RetailOps API base URL
+      zh_Hans: RetailOps API 地址
+    placeholder:
+      en_US: http://host.docker.internal:8001
+      zh_Hans: http://host.docker.internal:8001
+    help:
+      en_US: Base URL of the running RetailOps FastAPI service.
+      zh_Hans: 已启动的 RetailOps FastAPI 服务地址，末尾不要加斜杠。
+    url: https://github.com/twinkle168
+tools:
+  - tools/query_sales_trend.yaml
+  - tools/compare_periods.yaml
+  - tools/run_rfm_segmentation.yaml
+  - tools/analyze_cancellations.yaml
+  - tools/generate_chart.yaml
+  - tools/compose_weekly_report.yaml
+extra:
+  python:
+    source: provider/retailops.py
+

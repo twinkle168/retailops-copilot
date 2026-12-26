@@ -1,0 +1,55 @@
+identity:
+  name: run_rfm_segmentation
+  label: {en_US: Run RFM segmentation, zh_Hans: RFM 客群分析}
+  author: twinkle168
+description:
+  human:
+    en_US: Query precomputed RFM segments and contribution.
+    zh_Hans: 查询预计算的 RFM 客群规模、金额贡献和客户明细。
+  llm: Use for champion/loyal/at-risk customers, segment contribution or RFM counts. Covers only non-null CustomerID customers; snapshot date is 2011-12-10.
+parameters:
+  - name: segment
+    type: select
+    required: false
+    label: {en_US: Segment, zh_Hans: 客群}
+    human_description: {en_US: Optional segment, zh_Hans: 可选客群，不选则返回全部客群贡献}
+    llm_description: Optional RFM segment. 高价值客户 maps to 冠军客户.
+    options:
+      - {value: 冠军客户, label: {en_US: Champions, zh_Hans: 冠军客户}}
+      - {value: 忠诚客户, label: {en_US: Loyal, zh_Hans: 忠诚客户}}
+      - {value: 高潜新客, label: {en_US: Promising, zh_Hans: 高潜新客}}
+      - {value: 流失预警, label: {en_US: At risk, zh_Hans: 流失预警}}
+      - {value: 沉睡客户, label: {en_US: Hibernating, zh_Hans: 沉睡客户}}
+      - {value: 一般维系, label: {en_US: Needs attention, zh_Hans: 一般维系}}
+    form: llm
+  - name: country
+    type: string
+    required: false
+    label: {en_US: Country, zh_Hans: 国家/地区}
+    human_description: {en_US: Optional country, zh_Hans: 可选英文国家名}
+    llm_description: Optional English country name such as United Kingdom.
+    form: llm
+  - name: top_k
+    type: number
+    required: false
+    default: 10
+    label: {en_US: Customers, zh_Hans: 客户明细条数}
+    human_description: {en_US: 1 to 100, zh_Hans: 返回客户明细数量}
+    llm_description: Number of top customers to return.
+    form: llm
+  - name: model
+    type: select
+    required: false
+    default: rules
+    label: {en_US: Segmentation model, zh_Hans: 分群模型}
+    human_description: {en_US: Rule segments or frozen K-Means/Ward labels, zh_Hans: 规则六客群，或旧项目冻结的 K-Means/Ward 四聚类标签}
+    llm_description: rules for quintile rule segments; kmeans or ward only when user explicitly asks that model.
+    options:
+      - {value: rules, label: {en_US: Rule quintiles, zh_Hans: 规则五分位六客群}}
+      - {value: kmeans, label: {en_US: Legacy K-Means k=4, zh_Hans: 旧 K-Means k=4}}
+      - {value: ward, label: {en_US: Legacy Ward k=4, zh_Hans: 旧 Ward k=4}}
+    form: llm
+extra:
+  python:
+    source: tools/run_rfm_segmentation.py
+
